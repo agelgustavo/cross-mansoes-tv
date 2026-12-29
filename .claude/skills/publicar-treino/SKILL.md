@@ -15,8 +15,9 @@ O coach manda o dia e o treino em texto. Você monta, mostra a prévia, espera o
 4. **Ok.** Enviar `previa.png` com dia, modalidade e título. Dizer se `substitui` um treino já publicado ou se `dataPassada`. Esperar o ok do coach. Se ele já pediu para publicar direto, publicar sem esperar, exceto quando substituir outro treino ou houver dúvida de conteúdo.
 5. **Publicar** com o código da prévia aprovada e as mesmas opções:
    `node scripts/publicar/treino.mjs publicar --data=... --arquivo=... --codigo=<codigo>`
-   Só dizer que está no ar com `confirmadoNoSite: true`. Na TV: voltar ao calendário ou apertar Atualizar.
+   Grava na hora, mas o GitHub leva até 5 minutos para entregar ao site. Avisar o coach desse prazo logo depois de publicar.
+6. **Conferir:** `node scripts/publicar/treino.mjs conferir --data=... --modalidade=...` (rodar com limite de 7 minutos). Só dizer que está no ar com `confirmadoNoSite: true`. Na TV: voltar ao calendário ou apertar Atualizar.
 
-**Corrigir:** repetir os passos com o texto novo. **Desfazer:** `node scripts/publicar/treino.mjs desfazer --data=... --modalidade=crossfit` volta ao que estava antes da última publicação.
+**Corrigir:** repetir os passos com o texto novo. **Desfazer:** `node scripts/publicar/treino.mjs desfazer --data=... --modalidade=crossfit` volta ao que estava antes da última publicação; depois, conferir.
 
 O comando grava só em `workout-content-production`; não usa token no navegador, não muda `main` e não faz deploy. `--ambiente=homolog` grava na homologação. Treino em imagem: ver `UPLOAD_TREINOS.md`.
