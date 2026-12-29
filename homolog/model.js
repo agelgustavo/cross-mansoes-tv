@@ -26,14 +26,29 @@ export function newDraft(date, mode) {
     mode,
     title: "",
     text: "",
+    format: "text",
+    script: "",
     prompt: "",
     pages: [],
     revision: 0,
     publishedRevision: null,
   };
 }
+// Rascunho salvo antes do formato em texto: com alguma página, era de imagens.
+export function upgradeDraft(draft) {
+  draft.format ||= draft.pages?.some((p) => p.title || p.status !== "empty")
+    ? "images"
+    : "text";
+  draft.script ||= "";
+  return draft;
+}
 export function validateDraft(draft) {
   keyOf(draft.date, draft.mode);
+  if (draft.format === "text") {
+    if (!draft.script?.trim()) throw Error("Escreva o treino antes de aprovar.");
+    if (draft.script.length > 20000) throw Error("O texto do treino é longo demais.");
+    return true;
+  }
   if (!Array.isArray(draft.pages) || !draft.pages.length)
     throw Error("Adicione ao menos uma página.");
   if (draft.pages.length > 30)
@@ -76,7 +91,9 @@ export function approve(catalog, draft, revision, actor) {
         revision,
         approvedAt: new Date().toISOString(),
         approvedBy: actor,
-        pages: draft.pages.map(({ id, title, path }) => ({ id, title, path })),
+        ...(draft.format === "text"
+          ? { format: "text", text: draft.script, pages: [] }
+          : { pages: draft.pages.map(({ id, title, path }) => ({ id, title, path })) }),
       },
     },
   };
@@ -92,6 +109,7 @@ export function mergeDays(base, catalog) {
 export function catalogWorkout(catalog, date, mode, url) {
   const w = catalog.workouts?.[keyOf(date, mode)];
   if (!w) return null;
+  if (w.format === "text") return { title: w.title, text: w.text };
   return {
     title: w.title,
     posters: w.pages.map((p) => ({

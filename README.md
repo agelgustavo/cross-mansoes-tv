@@ -3,6 +3,7 @@
 Aplicação estática para o navegador de televisão TCL do Mansões Crosstraining.
 
 - Calendário com modalidades por dia (vermelho = CrossFit; azul = Hybrid Run)
+- Treino escrito em texto no editor vira telas na TV (padrão; regras em `tela/MODELO.md`), ou imagens prontas
 - Slides de aquecimento, skill, WOD e adaptações
 - Navegação via controle remoto: setas, Enter e Voltar
 - Relógio em horário de Brasília

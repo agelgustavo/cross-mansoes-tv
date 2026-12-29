@@ -1,16 +1,10 @@
-/* Só texto e marcações. 1rem = 10px em 1920x1080; o script ajusta a raiz à tela. */
-@font-face{font-family:Anton;src:url(./fontes/anton-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Fira Sans Condensed";font-weight:600;src:url(./fontes/fira-sans-condensed-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Fira Sans Condensed";font-weight:800;src:url(./fontes/fira-sans-condensed-latin-800-normal.woff2) format("woff2")}
+/* Moldura do protótipo. As telas vêm de ../tela/tela.css. 1rem = 10px em 1920x1080. */
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
 html,body{height:100%}
 body{background:#000;color:#fff;color-scheme:dark;font-family:"Fira Sans Condensed","Arial Narrow",Arial,sans-serif;font-weight:600;overflow:hidden;visibility:hidden}
 body.ready{visibility:visible}
-ul,ol{list-style:none}
 button{font:inherit;color:inherit;cursor:pointer}
 #frame{height:100%;display:flex;align-items:center;justify-content:center}
-.stage{--c:#d20f1a;--line:#ef2b36;--b1:url(./arte/faixa1-red.webp);--b2:url(./arte/faixa2-red.webp);position:relative;display:flex;flex-direction:column;background:#0c0c0d;overflow:hidden}
-.stage.hybrid{--c:#0f62ce;--line:#3d95ff;--b1:url(./arte/faixa1-blue.webp);--b2:url(./arte/faixa2-blue.webp)}
 
 .top,.bar{flex:none;height:5.2rem;display:flex;align-items:center;padding:0 4rem;background:#000;font-size:2.2rem}
 .top img{height:4.2rem;margin-right:1.2rem}
@@ -28,117 +22,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 #workout{margin:0 1.6rem 0 auto;font-weight:800}
 #count{margin:0 1.6rem 0 1rem;font-weight:800;font-size:2.6rem;font-variant-numeric:tabular-nums}
 #label{font-size:2.4rem;color:#cfcfd4}
-
-.area{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;padding:2.6rem 5rem 3rem;overflow:hidden;background:#0a0a0b}
-
-/* Anton só em título e etiqueta; o treino em si fica em Fira, sem caixa alta. */
-h2,.band,.qty,.cat{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase}
-h2{flex:none;font-size:8rem;line-height:1.2;transform:skewX(-9deg);transform-origin:0 100%}
-h3{font-weight:400;line-height:1}
-.band{display:inline-block;padding:.7rem 6rem .9rem 3.4rem;margin-left:-1.6rem;background:var(--b1) 0 0/100% 100%;font-size:5rem;line-height:1.2}
-.band.white{background-image:url(./arte/faixa-w-white.webp);color:#0a0a0b}
-.band>span{display:inline-block;transform:skewX(-9deg)}
-.qty,.cat{flex:none;display:flex;align-items:center;justify-content:center;background:var(--c);transform:skewX(-9deg);line-height:1}
-mark{background:#fff;color:#0a0a0b;padding:0 .24em;white-space:nowrap;font-weight:800}
-
-.head{flex:none;display:flex;align-items:center;flex-wrap:wrap}
-.head h2{margin-right:5rem}
-.format .band{font-size:7.4rem;margin:0 1rem 0 0}
-.main{flex:none;margin-top:5rem;font-size:15rem;line-height:1.04;font-weight:800;letter-spacing:-.01em}
-
-.framed,.card{border:.4rem solid var(--line);padding:0 2.4rem 1.6rem}
-.framed h3,.card h3{margin:-2.8rem 0 0 -1rem}
-.hint{font-size:4.6rem;line-height:1.15;margin:.8rem 0 0 1rem}
-.move{display:flex;align-items:center}
-.name{flex:1;font-weight:800;line-height:1.08}
-
-.columns,.cards{flex:1;min-height:0;display:flex;margin-top:3.4rem}
-.cards{flex-direction:column}
-.row{flex:1 0 auto;display:flex}
-.row+.row{margin-top:3.4rem}
-.columns .group,.card{flex:1 1 0;display:flex;flex-direction:column}
-.columns .group.slim:not(:only-child){flex-grow:.62}
-.columns .group+.group,.card+.card{margin-left:3rem}
-.columns .moves,.card ul{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
-.columns .qty{width:11rem;height:9.6rem;font-size:7rem;margin-right:2.6rem}
-.columns .name{font-size:6.2rem}
-
-.stack{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly}
-.stack .qty{min-width:20rem;height:17rem;padding:0 2rem;font-size:12.4rem;margin-right:3.6rem}
-.stack .name{font-size:10.4rem}
-.stack .group:not(.framed){padding-left:2.8rem}
-.stack .framed .moves{padding-top:1.6rem}
-.notes p{font-size:10rem;line-height:1.1}
-
-.kpis{flex:none;display:flex}
-.kpi{flex:1;display:flex;align-items:center;font-size:7rem;line-height:1.1}
-.kpi strong{margin-left:1.6rem;font-weight:800}
-
-.rules{flex:1;min-height:0;margin-top:1rem;display:flex;flex-direction:column;justify-content:space-between}
-.rules li{display:flex;align-items:center;font-size:5.4rem;line-height:1.12}
-.rules li>span,.card li>span{flex:1}
-.rules .qty{width:9rem;height:8.4rem;font-size:6rem;margin-right:3rem}
-
-.card{flex-grow:1.7}
-.card.short{flex-grow:1}
-.card li{display:flex;align-items:center;font-size:5.2rem;line-height:1.06}
-.card.short li{font-size:8rem;font-weight:800}
-.card.mid li{font-size:6.2rem}
-.cat{width:14rem;height:9.4rem;font-size:5.8rem;margin-right:2.6rem}
-.callout{flex:none;margin-top:1.8rem;font-size:5rem;line-height:1.15;font-weight:800}
-
-.kpi.long{flex:2.4;font-size:4.6rem}
-.intro{flex:none;margin-top:1rem;font-size:5rem;line-height:1.15}
-.many .notes p{font-size:5rem;line-height:1.15}
-.kpi .band{font-size:5.6rem}
-
-.qty{text-transform:none}
-.band{flex:none}
-.columns .group:not(.framed){border:.4rem solid var(--line);padding:1.6rem 2.4rem}
-.stack.cols1:not(.many) .group,.stack.cols1:not(.many) .moves{flex:1;min-height:0}
-.index{flex:none;width:1.9em;font-style:normal;font-size:4rem;color:#d6d6da;text-align:right;margin-right:1.4rem}
-.name small{display:block;font-size:.62em;font-weight:600;line-height:1.15;margin-top:.1em}
-.card.short li>span{white-space:nowrap}
-.rules strong{font-weight:800}
-.stack .group{display:flex;flex-direction:column}
-.stack .moves{display:flex;flex-direction:column;justify-content:space-evenly}
-.stack .move+.move{margin-top:1.4rem}
-.stack.cols2 .qty{min-width:13rem;height:11rem;font-size:7.6rem;margin-right:2.4rem}
-.stack.cols2 .name{font-size:7rem}
-/* duas colunas: blocos lado a lado, ou um bloco lido de cima para baixo */
-.cols2.many{flex-direction:row;flex-wrap:wrap;align-content:space-evenly;justify-content:space-between;align-items:stretch}
-.cols2.many .group{flex:0 0 48.6%}
-.cols2.many .notes{flex:0 0 100%}
-.cols2.many .group:not(.framed){padding:2rem 2.4rem;border:.4rem solid var(--line)}
-.cols2:not(.many) .moves{display:block;-webkit-columns:2;columns:2;column-gap:4rem}
-.cols2:not(.many) .move{margin:0;padding:.8rem 0;break-inside:avoid}
-
-/* Segundo tamanho, antes de abrir outra tela */
-.size-m h2{font-size:7rem}
-.size-m .band{font-size:4.4rem}
-.size-m .format .band{font-size:6rem}
-.size-m .main{font-size:9.6rem}
-.size-m .stack .qty{height:9rem;min-width:12rem;font-size:6.8rem;margin-right:2.6rem}
-.size-m .stack .name,.size-m .notes p{font-size:6rem}
-.size-m .stack.cols2 .qty{min-width:11rem;height:8.4rem;font-size:5.8rem;margin-right:2rem}
-.size-m .stack.cols2 .name{font-size:5.4rem}
-.size-m .many .notes p,.size-m .intro,.size-m .kpi.long{font-size:4.4rem}
-.size-m .columns .qty{width:9rem;height:7.4rem;font-size:5.4rem;margin-right:2rem}
-.size-m .columns .name{font-size:4.8rem}
-.size-m .rules li,.size-m .card li,.size-m .callout,.size-m .hint{font-size:4.4rem}
-.size-m .rules .qty{width:7.4rem;height:6.8rem;font-size:5rem}
-.size-m .card.mid li{font-size:4.8rem}
-.size-m .card.short li{font-size:6rem}
-.size-m .cat{width:11.6rem;height:7.2rem;font-size:4.6rem}
-.size-m .kpi{font-size:5rem}
-
-/* Terceiro tamanho: só nas adaptações, para caberem numa tela */
-.size-p h2{font-size:5.6rem}
-.size-p .band{font-size:3.8rem}
-.size-p .card li,.size-p .callout,.size-p .hint{font-size:3.8rem}
-.size-p .card.mid li{font-size:4.2rem}
-.size-p .card.short li{font-size:4.8rem}
-.size-p .cat{width:9.6rem;height:5.6rem;font-size:3.8rem;margin-right:1.8rem}
 
 .panel{display:none;padding:16px;background:#1c1c1f;font-size:16px;line-height:1.4}
 .panel label{font-size:20px;font-weight:800}

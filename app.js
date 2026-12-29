@@ -145,7 +145,9 @@
   function shell(inner) {
     const currentType = TYPES[state.program];
     const hasSlides =
-      state.screen === "slides" && state.workout && state.pages.length > 0;
+      state.screen === "slides" &&
+      state.workout &&
+      (state.pages.length > 0 || isText(state.workout));
     document.documentElement.style.setProperty(
       "--accent",
       currentType ? currentType.accent : "#ef303b",
@@ -245,7 +247,11 @@
       </main>`;
   }
 
+  // Treino em texto: as telas são montadas depois, já com o tamanho da TV.
+  const isText = (workout) => typeof workout?.text === "string";
+
   function buildPages(workout) {
+    if (isText(workout)) return [];
     return Array.isArray(workout?.posters) && workout.posters.length
       ? workout.posters.map((p) => ({ ...p, kind: "poster" }))
       : visual.makeSlides(workout);
@@ -270,11 +276,15 @@
       return `<main class="panel error-panel"><h1>${state.error ? "Não foi possível carregar" : "Sem treino publicado"}</h1><p class="notice">${encode(state.error || "Não há treino publicado nesta data.")}</p></main>`;
     }
     if (!state.pages.length) state.pages = buildPages(state.workout);
-    if (!state.pages.length)
+    const text = isText(state.workout);
+    if (!state.pages.length && !text)
       return '<main class="panel error-panel"><h1>Treino sem conteúdo</h1></main>';
-    state.slide = Math.max(0, Math.min(state.slide, state.pages.length - 1));
+    if (state.pages.length)
+      state.slide = Math.max(0, Math.min(state.slide, state.pages.length - 1));
     const page = state.pages[state.slide];
     const type = TYPES[state.program];
+    if (text)
+      return `<main class="tela${state.program === "hybrid" ? " hybrid" : ""}"><div class="area" aria-live="polite"></div></main>${workoutControls(page || { label: "" })}`;
     if (page.kind === "poster")
       return `<main class="poster-stage">
       <img class="workout-backdrop" src="${encode(page.src)}" alt="" aria-hidden="true">
@@ -300,6 +310,19 @@
       <button data-action="home" class="btn btn-outline">Calendário</button>
       <button data-action="refresh" class="btn btn-outline">Atualizar</button>
       ${switchButton()}</nav>`;
+  }
+
+  // Devolve true quando as telas acabaram de ser divididas e é preciso redesenhar.
+  function drawText(stage) {
+    const screens = window.MansoesTela;
+    const area = stage.querySelector(".area");
+    screens.scale(stage);
+    if (!state.pages.length) {
+      state.pages = screens.paginate(area, screens.parse(state.workout.text));
+      if (state.pages.length) return true;
+      area.innerHTML = '<p class="hint">Treino sem conteúdo</p>';
+    } else screens.show(area, state.pages[state.slide]);
+    return false;
   }
 
   // Fit is verified against actual rendered dimensions, not only text length.
@@ -396,6 +419,8 @@
           : slideScreen();
     app.innerHTML = shell(body);
     tickClock();
+    const stage = app.querySelector("main.tela");
+    if (stage && drawText(stage)) return render();
     const poster = app.querySelector(".workout-poster");
     if (poster) {
       poster.addEventListener("error", () => {
@@ -478,6 +503,8 @@
       const data = await window.HomologContent.day(state.date);
       if (req !== state.requestId) return;
       state.workout = data.programs?.[program] || null;
+      if (isText(state.workout)) await window.MansoesTela.ready();
+      if (req !== state.requestId) return;
       state.pages = buildPages(state.workout);
       state.error = state.workout
         ? ""
@@ -685,6 +712,16 @@
     action(node);
   });
 
+  let resizing;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizing);
+    resizing = setTimeout(() => {
+      sessions.clear();
+      if (state.screen !== "slides" || !isText(state.workout)) return;
+      state.pages = [];
+      render();
+    }, 150);
+  });
   window.addEventListener("keydown", keyboard, true);
   window.addEventListener("keyup", keyboard, true);
   window.addEventListener("blur", () => heldKeys.clear());

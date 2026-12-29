@@ -10,6 +10,7 @@ import {
   catalogWorkout,
   validateFile,
   escapeHTML,
+  upgradeDraft,
 } from "../homolog/model.js";
 import { readFileSync } from "node:fs";
 const page = {
@@ -18,7 +19,11 @@ const page = {
   path: "media/" + "a".repeat(64) + ".png",
   status: "ready",
 };
-const draft = () => ({ ...newDraft("2026-11-02", "crossfit"), pages: [page] });
+const draft = () => ({
+  ...newDraft("2026-11-02", "crossfit"),
+  format: "images",
+  pages: [page],
+});
 test("datas reais e modalidades fixas", () => {
   assert.equal(validDate("2026-02-30"), false);
   assert.equal(validDate("2026-11-01"), true);
@@ -111,3 +116,18 @@ test("homologação tem branch, cache e rotas próprios; nenhuma chave persistid
 });
 
 test('aprovação preserva a identidade do catálogo de produção',()=>{const next=approve({environment:'production',workouts:{}},draft(),'r-prod','coach');assert.equal(next.environment,'production');});
+
+test("texto é o formato padrão: aprova o texto e a TV recebe o texto", () => {
+  const d = { ...newDraft("2026-11-02", "hybrid"), script: "HYROX\n8 SETS\n400 m Run" };
+  assert.equal(d.format, "text");
+  const c = approve({ workouts: {} }, d, "r", "coach");
+  assert.deepEqual(catalogWorkout(c, "2026-11-02", "hybrid", String), {
+    title: "Hybrid Run",
+    text: d.script,
+  });
+  assert.throws(() => validateDraft({ ...d, script: "  " }), /Escreva o treino/);
+});
+test("rascunho antigo com páginas continua sendo de imagens", () => {
+  assert.equal(upgradeDraft({ pages: [page] }).format, "images");
+  assert.equal(upgradeDraft({ pages: [{ id: "a", title: "", status: "empty" }] }).format, "text");
+});
