@@ -2,6 +2,7 @@
 /* Publica um treino em texto na TV. Uso em .claude/skills/publicar-treino/SKILL.md.
      previa    monta as telas como na TV, confere e devolve um código; não altera nada
      publicar  só aceita o código da prévia: vai para a TV exatamente o que foi conferido
+     conferir  espera o site entregar a versão gravada (até 6 minutos)
      desfazer  volta ao que estava no dia antes da última publicação feita por aqui */
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
@@ -16,7 +17,7 @@ await import("../../tela/leitor.js");
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const REMOTE = process.env.MANSOES_REMOTE || "origin";
-const RAW = "https://raw.githubusercontent.com/agelgustavo/cross-mansoes-tv/";
+const SITE = "https://agelgustavo.github.io/cross-mansoes-tv/";
 const { parse } = globalThis.LeitorTreino;
 
 function git(args, { env, input } = {}) {
@@ -210,15 +211,27 @@ export function undo(date, mode, branch) {
   });
   return { commit, restored };
 }
-async function live(branch, key, revision) {
-  for (let i = 0; i < 8; i++) {
-    try {
-      const r = await fetch(`${RAW}${branch}/catalog.json?v=${Date.now()}`, { cache: "no-store" });
-      if (r.ok && ((await r.json()).workouts[key]?.revision ?? null) === revision) return true;
-    } catch {}
-    await new Promise((ok) => setTimeout(ok, 5000));
+// O GitHub guarda cópias do catálogo por até 5 minutos, uma para cada tipo de
+// navegador. Só abrir o site como a TV abre mostra o que a TV vai receber.
+async function live(branch, date, mode, revision) {
+  const site = SITE + (branch.endsWith("homolog") ? "homolog/" : "");
+  const browser = await chromium().launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+    for (const end = Date.now() + 6 * 60 * 1000; Date.now() < end; ) {
+      try {
+        const answer = page.waitForResponse((r) => r.url().includes("/catalog.json"), { timeout: 20000 });
+        answer.catch(() => {});
+        await page.goto(site);
+        const catalog = await (await answer).json();
+        if ((catalog.workouts[keyOf(date, mode)]?.revision ?? null) === revision) return true;
+      } catch {}
+      await new Promise((ok) => setTimeout(ok, 15000));
+    }
+    return false;
+  } finally {
+    await browser.close();
   }
-  return false;
 }
 async function main([command, ...rest]) {
   const o = {};
@@ -230,10 +243,13 @@ async function main([command, ...rest]) {
   const env = o.ambiente || "production";
   if (!["production", "homolog"].includes(env)) throw Error("Ambiente: production ou homolog.");
   const branch = `workout-content-${env}`;
+  if (command === "conferir") {
+    const saved = readBranch(branch).json("catalog.json")?.workouts?.[keyOf(o.data, o.modalidade)];
+    return { gravado: saved?.title ?? null, confirmadoNoSite: await live(branch, o.data, o.modalidade, saved?.revision ?? null) };
+  }
   if (command === "desfazer") {
     const { restored } = undo(o.data, o.modalidade, branch);
-    const ok = await live(branch, keyOf(o.data, o.modalidade), restored?.revision ?? null);
-    return { desfeito: true, voltou: restored?.title ?? "dia sem treino nessa modalidade", confirmadoNoSite: ok };
+    return { desfeito: true, voltou: restored?.title ?? "dia sem treino nessa modalidade", proximo: "conferir" };
   }
   if (!["previa", "publicar"].includes(command) || !o.arquivo || !o.data)
     throw Error("Uso: treino.mjs previa|publicar --data=AAAA-MM-DD --arquivo=treino.txt [--titulo=] [--modalidade=crossfit|hybrid] [--saida=pasta] [--codigo=]");
@@ -254,8 +270,8 @@ async function main([command, ...rest]) {
     };
   }
   if (!o.codigo) throw Error("Falta o código da prévia aprovada.");
-  const { commit, revision } = publish(w, o.codigo, branch, o.por || "agelgustavo");
-  return { publicado: true, titulo: w.title, commit, confirmadoNoSite: await live(branch, keyOf(w.date, w.mode), revision) };
+  const { commit } = publish(w, o.codigo, branch, o.por || "agelgustavo");
+  return { publicado: true, titulo: w.title, commit, proximo: "conferir" };
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
   main(process.argv.slice(2)).then(
