@@ -24,7 +24,8 @@
     }).replace(/\((<mark>[^<]*<\/mark>)\)| \| (?=<mark>)/g, function (all, only) { return only || " "; });
   }
   // Título à esquerda e formato (AMRAP, FOR TIME…) grande à direita.
-  function head(text, s) { return '<div class="head">' + (text ? title(text) : "") + formats(s) + "</div>"; }
+  function head(text, s) { return '<div class="head">' + (text ? title(text) : "") + formats(s) + "</div>" +
+    each(s.intro, function (x) { return '<p class="intro">' + mark(x) + "</p>"; }); }
   function title(text) { return "<h2>" + esc(text) + "</h2>"; }
   function band(text, cls) { return '<span class="band ' + (cls || "") + '"><span>' + esc(text) + "</span></span>"; }
   function item(m) {
@@ -42,7 +43,7 @@
   }
   function kpis(s) {
     return s.kpis.length ? '<div class="kpis">' + each(s.kpis, function (k) {
-      return '<div class="kpi">' + band(k.title, "white") + " <strong>" + mark(k.value) + "</strong></div>";
+      return '<div class="kpi' + (k.value.length > 34 ? " long" : "") + '">' + band(k.title, "white") + " <strong>" + mark(k.value) + "</strong></div>";
     }) + "</div>" : "";
   }
   function formats(s) {
@@ -85,7 +86,7 @@
         return title("Adaptações") + '<div class="cards">' + each(ms, function (m) {
           var rows = s.categories.filter(function (c) { return m.values[c]; });
           var short = rows.every(function (c) { return m.values[c].length < 14; });
-          return '<section class="card' + (short ? " short" : "") + '"><h3>' + band(m.name) + "</h3>" +
+          return '<section class="card' + (short ? " short" : rows.every(function (c) { return m.values[c].length < 21; }) ? " mid" : "") + '"><h3>' + band(m.name) + "</h3>" +
             each(m.notes, function (x) { return '<p class="hint">' + mark(x) + "</p>"; }) + "<ul>" + each(rows, function (c) {
             return '<li><b class="cat"><span>' + esc(c) + "</span></b><span>" + (short ? esc : mark)(m.values[c]) + "</span></li>";
           }) + "</ul></section>";

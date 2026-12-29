@@ -16,11 +16,13 @@ Aprovado por Turim em 29/12/2026 para testes com outros formatos de treino. Pág
 ## Como escrever
 
 - Seções: `Aquecimento`, `Técnica`, `WOD`, `Regras`, `Adaptações`, `Optional Accessory`.
-- `CROSSFIT | NOME` ou `HYBRID RUN | NOME` no começo do WOD define a cor e o título.
+- `CROSSFIT`, `HYBRID RUN` ou `HYROX` no começo do WOD define a cor (os dois últimos em azul). Com nome: `HYBRID RUN | MOMO`.
 - Linha em branco separa blocos. Linha terminada em `:` ou `...` abre um bloco com título.
 - `10 Air Squats (leve)`: quantidade, movimento e detalhe. Detalhe curto vira marca branca.
 - `21-15-9` sozinho vale para os movimentos logo abaixo.
 - `Time Cap:`, `Score:`, `Rest:` e `Descanso:` vão para o rodapé da tela.
+- `BLOCO 1`, `BLOCO 2`…: cada bloco vira um quadro.
+- Frase com ponto final é observação: antes dos movimentos fica no alto; depois deles, embaixo.
 - Linha não reconhecida aparece como observação. Nada some e nada é inventado.
 
 ## Incluir um treino

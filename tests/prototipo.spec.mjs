@@ -43,8 +43,8 @@ for (const [id] of list) test(`${id}: todas as palavras aparecem, nada é cortad
     await page.keyboard.press('ArrowRight');
   }
   const seen = new Set(words(shown));
-  // "Score is Weight" vira o quadro SCORE / Weight.
-  expect(words(read(id + '.txt').replace(/^SKILL$/m, 'Técnica')).filter((w) => w !== 'is' && !seen.has(w))).toEqual([]);
+  // A numeração "1. Run" das adaptações não vai para a tela. "Score is Weight" vira o quadro SCORE / Weight.
+  expect(words(read(id + '.txt').replace(/^SKILL$/m, 'Técnica').replace(/^\d+\. (?=\D)/gm, '')).filter((w) => w !== 'is' && !seen.has(w))).toEqual([]);
 });
 test('controle remoto antigo e limites', async ({ page }) => {
   const press = (keyCode) => page.evaluate((k) => {
