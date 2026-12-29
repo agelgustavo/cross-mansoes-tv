@@ -410,6 +410,14 @@
     board.classList.add("fit-warning");
   }
 
+  // Os textos da célula são proporcionais à altura dela, para as duas
+  // modalidades caberem em qualquer resolução de TV.
+  function fitCalendar() {
+    const cell = app.querySelector(".day-cell");
+    if (cell?.offsetHeight)
+      cell.parentElement.style.setProperty("--cell", `${cell.offsetHeight}px`);
+  }
+
   function render() {
     const body =
       state.screen === "calendar"
@@ -419,6 +427,7 @@
           : slideScreen();
     app.innerHTML = shell(body);
     tickClock();
+    fitCalendar();
     const stage = app.querySelector("main.tela");
     if (stage && drawText(stage)) return render();
     const poster = app.querySelector(".workout-poster");
@@ -714,6 +723,7 @@
 
   let resizing;
   window.addEventListener("resize", () => {
+    fitCalendar();
     clearTimeout(resizing);
     resizing = setTimeout(() => {
       sessions.clear();

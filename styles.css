@@ -1951,3 +1951,45 @@ body.workout-mode #app {
 .workout-mode .screen-slides {
   overflow: hidden;
 }
+
+/* Células do calendário: número, modalidades e "+" proporcionais à altura da
+   célula (--cell, medida pelo app.js). Os máximos são os tamanhos de antes. */
+.calendar .day {
+  padding: calc(var(--cell, 110px) * 0.05) 8px;
+  gap: calc(var(--cell, 110px) * 0.02);
+}
+.calendar .day .n {
+  font-size: min(calc(var(--cell, 110px) * 0.27), 30px, max(20px, 1.7vw));
+}
+.calendar .day.today .n:after {
+  font-size: min(9px, 0.6em);
+}
+.calendar .day-programs {
+  justify-content: flex-start;
+  gap: calc(var(--cell, 110px) * 0.025);
+}
+.calendar .day .chip {
+  font-size: min(calc(var(--cell, 110px) * 0.17), 18px, max(12px, 1vw));
+  line-height: 1.15;
+  padding: calc(var(--cell, 110px) * 0.008) 0.35em;
+}
+.calendar .day .emptyhint {
+  font-size: min(11px, calc(var(--cell, 110px) * 0.17));
+}
+.calendar .day-cell .add-workout {
+  width: min(32px, calc(var(--cell, 110px) * 0.45));
+  height: min(32px, calc(var(--cell, 110px) * 0.45));
+  font-size: min(24px, calc(var(--cell, 110px) * 0.34));
+  line-height: 1;
+  padding: 0;
+}
+/* Em telas baixas, a barra do mês cede altura para as células. */
+@media (max-height: 740px) {
+  .toolbar {
+    padding: 2px 0;
+  }
+  .toolbar .btn {
+    padding-top: 0.3em;
+    padding-bottom: 0.3em;
+  }
+}
