@@ -10,8 +10,8 @@ Aprovado por Turim em 29/12/2026 para testes com outros formatos de treino. Pág
 - Marca branca: carga, `Sync N` e trechos escritos `*entre asteriscos*`.
 - Quadro com título: bloco com regra própria e cada movimento das adaptações.
 - Títulos curtos em caixa alta; movimentos como foram escritos.
-- Não cabe? Primeiro duas colunas, depois o segundo tamanho de letra, depois outra tela. Nunca menor que isso.
-- Adaptações: no máximo três quadros por tela, na ordem RX+, RX, INT, SC, INI.
+- Não cabe? Primeiro duas colunas, depois o segundo tamanho de letra, depois outra tela. Nunca menor que isso, fora as adaptações.
+- Adaptações (CrossFit e Hyrox): todas em uma tela só, em fileiras de até três quadros, na ordem RX+, RX, INT, SC, INI. Têm um terceiro tamanho de letra, só delas. Dividir em duas telas é exceção, quando nem assim cabe.
 
 ## Como escrever
 

@@ -80,17 +80,17 @@
         }) + "</ol>";
       });
     },
-    adaptations: function (s, n) {
+    adaptations: function (s, n, rowCount) {
       var sets = s.movements.length ? chunk(s.movements, n) : [[]];
       return sets.map(function (ms, i, all) {
-        return title("Adaptações") + '<div class="cards">' + each(ms, function (m) {
+        return title("Adaptações") + '<div class="cards rows' + rowCount + '">' + each(chunk(ms, rowCount), function (row) { return '<div class="row">' + each(row, function (m) {
           var rows = s.categories.filter(function (c) { return m.values[c]; });
           var short = rows.every(function (c) { return m.values[c].length < 14; });
           return '<section class="card' + (short ? " short" : rows.every(function (c) { return m.values[c].length < 21; }) ? " mid" : "") + '"><h3>' + band(m.name) + "</h3>" +
             each(m.notes, function (x) { return '<p class="hint">' + mark(x) + "</p>"; }) + "<ul>" + each(rows, function (c) {
             return '<li><b class="cat"><span>' + esc(c) + "</span></b><span>" + (short ? esc : mark)(m.values[c]) + "</span></li>";
           }) + "</ul></section>";
-        }) + "</div>" + (i === all.length - 1 && s.notes.length
+        }) + "</div>"; }) + "</div>" + (i === all.length - 1 && s.notes.length
           ? '<div class="callout">' + each(s.notes, function (x) { return "<p>" + mark(x) + "</p>"; }) + "</div>" : "");
       });
     },
@@ -114,7 +114,7 @@
     });
     if (wide) return true;
     var pad = parseFloat(getComputedStyle(area).paddingBottom) / 2;
-    return [area].concat([].slice.call(area.querySelectorAll(".stack,.stack .group,.stack .moves,.columns .group,.columns .moves,.rules,.card,.card ul"))).some(function (box) {
+    return [area].concat([].slice.call(area.querySelectorAll(".stack,.stack .group,.stack .moves,.columns .group,.columns .moves,.rules,.cards,.card,.card ul"))).some(function (box) {
       var r = box.getBoundingClientRect(), limit = box === area ? r.bottom - pad : r.bottom + 1;
       return [].some.call(box.children, function (el) {
         var c = el.getBoundingClientRect();
@@ -136,10 +136,14 @@
     var program = draw[s.kind] === draw.wod, max = Math.max(1, units(s)), best = null;
     // Letra grande antes da menor; uma coluna antes de duas.
     var tries = program ? [["g", 1], ["g", 2], ["m", 1], ["m", 2]] : [["g", 1], ["m", 1]];
-    // Mais de três quadros lado a lado deixa a leitura apertada.
-    var from = s.kind === "adaptations" ? Math.ceil(max / 3) : s.kind === "warmup" ? Math.ceil(max / 2) : 1;
+    // Adaptações ficam numa tela só: quadros em até três fileiras e um terceiro
+    // tamanho de letra, só delas. Outra tela é exceção.
+    if (s.kind === "adaptations") tries = [["g", 1], ["g", 2], ["m", 1], ["m", 2], ["m", 3], ["p", 1], ["p", 2], ["p", 3]];
+    var from = s.kind === "warmup" ? Math.ceil(max / 2) : 1;
     for (var n = Math.max(1, from); n <= max; n++)
       for (var z = 0; z < tries.length; z++) {
+        // Mais de três quadros lado a lado deixa a leitura apertada.
+        if (s.kind === "adaptations" && (Math.ceil(max / n / tries[z][1]) > 3 || tries[z][1] > Math.max(1, Math.ceil(max / n)))) continue;
         best = draw[s.kind](s, n, tries[z][1]).map(function (html) { return { kind: s.kind, label: s.label, size: tries[z][0], html: html }; });
         if (best.every(function (p) { put(p); return !overflows(); })) return best;
       }
