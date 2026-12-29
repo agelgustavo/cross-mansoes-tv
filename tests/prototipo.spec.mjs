@@ -23,6 +23,7 @@ test('todas as palavras aparecem, nada é cortado e a letra é grande', async ({
       const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
       const out = [];
       while (walker.nextNode()) {
+        if (!walker.currentNode.data.trim()) continue; // espaço entre blocos
         const range = document.createRange();
         range.selectNodeContents(walker.currentNode);
         const r = range.getBoundingClientRect();
