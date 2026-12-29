@@ -46,6 +46,19 @@ for (const [id] of list) test(`${id}: todas as palavras aparecem, nada é cortad
   // A numeração "1. Run" das adaptações não vai para a tela. "Score is Weight" vira o quadro SCORE / Weight.
   expect(words(read(id + '.txt').replace(/^SKILL$/m, 'Técnica').replace(/^\d+\. (?=\D)/gm, '')).filter((w) => w !== 'is' && !seen.has(w))).toEqual([]);
 });
+// Exceção: cinco categorias com texto longo não cabem com letra legível.
+for (const [id] of list.filter(([id]) => id !== 'trick-or-treat')) test(`${id}: adaptações em uma tela só`, async ({ page }) => {
+  await page.goto('about:blank');
+  await page.goto('/prototipo/#' + id);
+  await expect(page.locator('body')).toHaveClass(/ready/);
+  const total = +(await page.locator('#count').textContent()).split('/')[1];
+  let screens = 0;
+  for (let i = 0; i < total; i++) {
+    if ((await page.locator('#label').textContent()).startsWith('Adapta')) screens++;
+    await page.keyboard.press('ArrowRight');
+  }
+  expect(screens).toBe(1);
+});
 test('controle remoto antigo e limites', async ({ page }) => {
   const press = (keyCode) => page.evaluate((k) => {
     const e = new Event('keydown', { bubbles: true, cancelable: true });

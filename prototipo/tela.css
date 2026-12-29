@@ -53,6 +53,9 @@ mark{background:#fff;color:#0a0a0b;padding:0 .24em;white-space:nowrap;font-weigh
 .name{flex:1;font-weight:800;line-height:1.08}
 
 .columns,.cards{flex:1;min-height:0;display:flex;margin-top:3.4rem}
+.cards{flex-direction:column}
+.row{flex:1 0 auto;display:flex}
+.row+.row{margin-top:3.4rem}
 .columns .group,.card{flex:1 1 0;display:flex;flex-direction:column}
 .columns .group.slim:not(:only-child){flex-grow:.62}
 .columns .group+.group,.card+.card{margin-left:3rem}
@@ -128,6 +131,14 @@ mark{background:#fff;color:#0a0a0b;padding:0 .24em;white-space:nowrap;font-weigh
 .size-m .card.short li{font-size:6rem}
 .size-m .cat{width:11.6rem;height:7.2rem;font-size:4.6rem}
 .size-m .kpi{font-size:5rem}
+
+/* Terceiro tamanho: só nas adaptações, para caberem numa tela */
+.size-p h2{font-size:5.6rem}
+.size-p .band{font-size:3.8rem}
+.size-p .card li,.size-p .callout,.size-p .hint{font-size:3.8rem}
+.size-p .card.mid li{font-size:4.2rem}
+.size-p .card.short li{font-size:4.8rem}
+.size-p .cat{width:9.6rem;height:5.6rem;font-size:3.8rem;margin-right:1.8rem}
 
 .panel{display:none;padding:16px;background:#1c1c1f;font-size:16px;line-height:1.4}
 .panel label{font-size:20px;font-weight:800}
