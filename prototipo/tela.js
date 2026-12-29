@@ -17,22 +17,19 @@
     for (var i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
     return out;
   }
-  // Pictogramas simples, só para dizer do que é cada quadro.
-  var ICON = {
-    clock: '<circle cx="24" cy="28" r="16"/><path d="M24 28V18M24 28l7 5M19 4h10M24 4v8M37 12l4 4"/>',
-    bar: '<path d="M2 24h44M10 11v26M16 7v34M32 7v34M38 11v26"/>',
-    team: '<circle cx="15" cy="13" r="6"/><circle cx="33" cy="13" r="6"/><path d="M4 42V32c0-6 4-9 11-9s9 3 9 9v10M24 32c0-6 3-9 9-9s11 3 11 9v10"/>',
-    score: '<path d="M14 5h20v14a10 10 0 0 1-20 0zM14 9H5v4c0 6 4 9 9 9M34 9h9v4c0 6-4 9-9 9M24 29v9M14 43h20"/>',
-    alert: '<path d="M24 5 45 42H3zM24 18v12M24 35v2"/>',
-  };
-  function icon(name) {
-    return '<svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="square" aria-hidden="true">' + ICON[name] + "</svg>";
+  // Marca cargas e "Sync N" sozinho; *entre asteriscos* marca o que o coach quiser.
+  function mark(text) {
+    return esc(text).replace(/(\d) (?=[A-Za-zÀ-ú])/g, "$1\u00a0").replace(/\*(\S(?:[^*]*\S)?)\*|(\d+(?:[.,]\d+)?(?:\/\d+(?:[.,]\d+)?)?\s?(?:kg|lb)\b|\bSync \d+)/gi, function (all, own, auto) {
+      return "<mark>" + (own || auto) + "</mark>";
+    });
   }
-  function title(text, cls) { return '<h2 class="' + (cls || "") + '"><span class="worn">' + esc(text) + "</span></h2>"; }
+  // Título à esquerda e formato (AMRAP, FOR TIME…) grande à direita.
+  function head(text, s) { return '<div class="head">' + (text ? title(text) : "") + formats(s) + "</div>"; }
+  function title(text) { return "<h2>" + esc(text) + "</h2>"; }
   function band(text, cls) { return '<span class="band ' + (cls || "") + '"><span>' + esc(text) + "</span></span>"; }
   function item(m) {
-    return '<li class="move"><b class="qty"><span>' + esc(m.qty) + '</span></b><span class="name">' + esc(m.name) +
-      (m.detail ? ' <em>' + esc(m.detail) + "</em>" : "") + "</span></li>";
+    return '<li class="move"><b class="qty"><span>' + esc(m.qty) + '</span></b><span class="name">' + mark(m.name) +
+      (m.detail ? " <mark>" + esc(m.detail) + "</mark>" : "") + "</span></li>";
   }
   function group(g) {
     return '<section class="group' + (g.title ? " framed" : "") + '">' +
@@ -42,34 +39,22 @@
   }
   function kpis(s) {
     return s.kpis.length ? '<div class="kpis">' + each(s.kpis, function (k) {
-      return '<div class="kpi">' + icon(/score/i.test(k.title) ? "score" : "clock") + "<span>" + esc(k.title) + ":</span> <strong>" + esc(k.value) + "</strong></div>";
+      return '<div class="kpi">' + band(k.title, "white") + " <strong>" + mark(k.value) + "</strong></div>";
     }) + "</div>" : "";
   }
   function formats(s) {
     return s.formats.length ? '<p class="format">' + each(s.formats, function (f) {
-      var team = /team|partner/i.test(f);
-      return '<span class="fmt ' + (team ? "team" : "") + '">' + icon(team ? "team" : "clock") + "<span>" + esc(f) + "</span></span>";
+      return band(f, /team|partner/i.test(f) ? "white" : "") + " ";
     }) + "</p>" : "";
   }
   function notes(s) {
-    return s.notes.length ? '<div class="notes">' + each(s.notes, function (n) { return "<p>" + esc(n) + "</p>"; }) + "</div>" : "";
+    return s.notes.length ? '<div class="notes">' + each(s.notes, function (n) { return "<p>" + mark(n) + "</p>"; }) + "</div>" : "";
   }
-  // Título longo quebra em duas linhas equilibradas.
-  function balanced(text) {
-    if (text.length < 16) return title(text);
-    var words = text.split(" "), cut = 1, gap = 1e9;
-    for (var i = 1; i < words.length; i++) {
-      var d = Math.abs(words.slice(0, i).join(" ").length - words.slice(i).join(" ").length);
-      if (d < gap) { gap = d; cut = i; }
-    }
-    return '<h2><span class="worn">' + esc(words.slice(0, cut).join(" ")) + ' <br>' + esc(words.slice(cut).join(" ")) + "</span></h2>";
-  }
-
   // Cada seção sabe se desenhar em n telas.
   var draw = {
     warmup: function (s, n) {
       return chunk(s.groups, n).map(function (gs, i, all) {
-        return title("Aquecimento") + formats(s) + '<div class="columns">' + each(gs, group) + "</div>" +
+        return head(s.label, s) + '<div class="columns">' + each(gs, group) + "</div>" +
           (i === all.length - 1 ? notes(s) + kpis(s) : "");
       });
     },
@@ -77,7 +62,7 @@
       var sets = s.groups.length ? chunk(s.groups, n) : [[]];
       return sets.map(function (gs, i, all) {
         var last = i === all.length - 1;
-        return '<p class="tag">' + band(s.label, "white") + "</p>" + (s.title ? balanced(s.title) : "") + formats(s) +
+        return head(s.label, s) + (s.title ? '<p class="main">' + esc(s.title) + "</p>" : "") +
           '<div class="stack">' + each(gs, group) + (last ? notes(s) : "") + "</div>" + (last ? kpis(s) : "");
       });
     },
@@ -85,7 +70,7 @@
       var sets = s.groups.length ? chunk(s.groups, n) : [[]];
       return sets.map(function (gs, i, all) {
         var last = i === all.length - 1;
-        return (s.title ? title(s.title) : "") + formats(s) +
+        return head(s.title, s) +
           '<div class="stack">' + each(gs, group) + (last ? notes(s) : "") + "</div>" + (last ? kpis(s) : "");
       });
     },
@@ -93,7 +78,7 @@
       var count = 0;
       return chunk(s.notes, n).map(function (ns) {
         return title("Regras") + '<ol class="rules">' + each(ns, function (r) {
-          return '<li><b class="qty"><span>' + ++count + "</span></b><span>" + esc(r) + "</span></li>";
+          return '<li><b class="qty"><span>' + ++count + "</span></b><span>" + mark(r) + "</span></li>";
         }) + "</ol>";
       });
     },
@@ -104,10 +89,10 @@
           var rows = s.categories.filter(function (c) { return m.values[c]; });
           var short = rows.every(function (c) { return m.values[c].length < 14; });
           return '<section class="card' + (short ? " short" : "") + '"><h3>' + band(m.name) + "</h3><ul>" + each(rows, function (c) {
-            return '<li><b class="cat"><span>' + esc(c) + "</span></b><span>" + esc(m.values[c]) + "</span></li>";
+            return '<li><b class="cat"><span>' + esc(c) + "</span></b><span>" + (short ? esc : mark)(m.values[c]) + "</span></li>";
           }) + "</ul></section>";
         }) + "</div>" + (i === all.length - 1 && s.notes.length
-          ? '<div class="callout">' + icon("alert") + "<div>" + each(s.notes, function (x) { return "<p>" + esc(x) + "</p>"; }) + "</div></div>" : "");
+          ? '<div class="callout">' + each(s.notes, function (x) { return "<p>" + mark(x) + "</p>"; }) + "</div>" : "");
       });
     },
   };
@@ -125,7 +110,7 @@
   function overflows() {
     // Letra inclinada passa um pouco da própria caixa; a folga cobre só isso.
     var slack = 1.5 * parseFloat(getComputedStyle(document.documentElement).fontSize);
-    var wide = [].some.call(area.querySelectorAll("h2,h3,.format,.group,.name,.rules li,.card,.card li,.kpis,.kpi"), function (el) {
+    var wide = [].some.call(area.querySelectorAll(".head,h2,h3,.main,.format,.group,.name,.rules li,.card,.card li,.kpis,.kpi"), function (el) {
       return el.scrollWidth > el.clientWidth + slack;
     });
     if (wide) return true;

@@ -32,7 +32,7 @@ test('todas as palavras aparecem, nada é cortado e a letra é grande', async ({
         if (r.bottom > box.bottom + 8 || r.right > box.right + 1 || r.top < box.top - 8 || size < min) out.push(walker.currentNode.data);
       }
       return out;
-    }, 37 * scale);
+    }, 43 * scale);
     expect(bad).toEqual([]);
     await page.keyboard.press('ArrowRight');
   }
@@ -67,4 +67,10 @@ test('treino longo divide em telas em vez de encolher', async ({ page }) => {
   await page.locator('#source').fill(`WOD:\nFOR TIME\n${moves}\nTime Cap: 65'`);
   await expect(page.locator('#label')).toContainText(/WOD 1\/[2-9]/);
   await expect(page.locator('#warning')).toHaveText('');
+});
+test('marca cargas, Sync e trechos entre asteriscos, sem executar HTML', async ({ page }) => {
+  await page.locator('#edit').click();
+  await page.locator('#source').fill('REGRAS\n- Barra em 60/43 kg.\n- *Sem* soltar a barra.\n- <img src=x onerror=alert(1)> Sync 2');
+  await expect(page.locator('#area mark')).toHaveText(['60/43 kg', 'Sem', 'Sync 2']);
+  await expect(page.locator('#area img')).toHaveCount(0);
 });

@@ -1,4 +1,4 @@
-/* Pôster em HTML. 1rem = 10px em 1920x1080; o script ajusta a raiz à tela. */
+/* Só texto e marcações. 1rem = 10px em 1920x1080; o script ajusta a raiz à tela. */
 @font-face{font-family:Anton;src:url(./fontes/anton-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Fira Sans Condensed";font-weight:600;src:url(./fontes/fira-sans-condensed-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Fira Sans Condensed";font-weight:800;src:url(./fontes/fira-sans-condensed-latin-800-normal.woff2) format("woff2")}
@@ -28,101 +28,75 @@ button{font:inherit;color:inherit;cursor:pointer}
 #count{margin:0 1.6rem 0 1rem;font-weight:800;font-size:2.6rem;font-variant-numeric:tabular-nums}
 #label{font-size:2.4rem;color:#cfcfd4}
 
-.area{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;padding:3rem 6rem 3.4rem;overflow:hidden;background:#0c0c0d 0 0/100% 100%}
-.kind-warmup{padding-right:55rem;background-image:url(./arte/cena3-red.jpg)}
-.kind-skill,.kind-accessory{padding-right:78rem;background-image:url(./arte/cena2-red.jpg)}
-.kind-wod{padding-right:64rem;background-image:url(./arte/cena1-red.jpg)}
-.kind-rules{padding-right:55rem;background-image:url(./arte/cena4-red.jpg)}
-.kind-adaptations{background-image:url(./arte/fundo-red.jpg)}
-.hybrid .kind-warmup{background-image:url(./arte/cena3-blue.jpg)}
-.hybrid .kind-skill,.hybrid .kind-accessory{background-image:url(./arte/cena2-blue.jpg)}
-.hybrid .kind-wod{background-image:url(./arte/cena1-blue.jpg)}
-.hybrid .kind-rules{background-image:url(./arte/cena4-blue.jpg)}
-.hybrid .kind-adaptations{background-image:url(./arte/fundo-blue.jpg)}
+.area{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;padding:2.6rem 5rem 3rem;overflow:hidden;background:#0a0a0b}
 
-/* Letras inclinadas e gastas, faixas de tinta */
-h2,.band,.fmt,.qty,.cat,.name,.kpi span{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase}
-h2{flex:none;font-size:11rem;line-height:1.16;letter-spacing:.01em;transform:skewX(-9deg);transform-origin:0 100%}
-.worn{display:inline-block;padding:.12em .1em .12em 0;margin:-.12em 0;-webkit-mask:url(./arte/desgaste.png) 0 0/90rem 50rem;mask:url(./arte/desgaste.png) 0 0/90rem 50rem}
-.band{display:inline-block;padding:.7rem 6rem .9rem 3.4rem;margin-left:-1.6rem;background:var(--b1) 0 0/100% 100%;font-size:5rem;line-height:1.2}
-.band.white{background-image:url(./arte/faixa-w-white.webp);color:#111}
-.band>span,.fmt>span,.kpi span,.name{display:inline-block;transform:skewX(-9deg)}
-.icon{flex:none;width:1.05em;height:1.05em}
-.name em{font-style:normal;text-transform:none;color:#111;background:#f1f1f1;padding:0 .28em;margin-left:.15em;white-space:nowrap}
-.qty,.cat{flex:none;display:flex;align-items:center;justify-content:center;background:var(--c);transform:skewX(-9deg);line-height:1}
+/* Anton só em título e etiqueta; o treino em si fica em Fira, sem caixa alta. */
+h2,.band,.qty,.cat{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase}
+h2{flex:none;font-size:8rem;line-height:1.2;transform:skewX(-9deg);transform-origin:0 100%}
 h3{font-weight:400;line-height:1}
+.band{display:inline-block;padding:.7rem 6rem .9rem 3.4rem;margin-left:-1.6rem;background:var(--b1) 0 0/100% 100%;font-size:5rem;line-height:1.2}
+.band.white{background-image:url(./arte/faixa-w-white.webp);color:#0a0a0b}
+.band>span{display:inline-block;transform:skewX(-9deg)}
+.qty,.cat{flex:none;display:flex;align-items:center;justify-content:center;background:var(--c);transform:skewX(-9deg);line-height:1}
+mark{background:#fff;color:#0a0a0b;padding:0 .24em;white-space:nowrap;font-weight:800}
 
-.format{flex:none;display:flex;flex-wrap:wrap;align-items:center}
-.fmt{display:flex;align-items:center;padding:1rem 9rem 1.2rem 4rem;margin-left:-2rem;background:var(--b2) 0 0/100% 100%;font-size:9rem;line-height:1.15}
-.fmt .icon{margin-right:2rem;font-size:.85em}
-.fmt.team{background-image:url(./arte/faixa-w-white.webp);color:#111;font-size:5.4rem;padding:1rem 6rem 1.2rem 4rem;margin-right:2.4rem}
+.head{flex:none;display:flex;align-items:center;flex-wrap:wrap}
+.head h2{margin-right:5rem}
+.format .band{font-size:7.4rem;margin:0 1rem 0 0}
+.main{flex:none;margin-top:5rem;font-size:15rem;line-height:1.04;font-weight:800;letter-spacing:-.01em}
 
-.group{position:relative}
-.framed{border:.4rem solid var(--line);background:rgba(8,8,9,.72);padding:0 2.4rem 2rem}
-.framed h3{margin:-2.2rem 0 0 -1rem}
-.stack .framed .moves{padding-top:1.4rem}
-.hint{font-size:3.8rem;line-height:1.15;color:#e2e2e6;margin:.8rem 0 0 1rem}
+.framed,.card{border:.4rem solid var(--line);padding:0 2.4rem 1.6rem}
+.framed h3,.card h3{margin:-2.8rem 0 0 -1rem}
+.hint{font-size:4.6rem;line-height:1.15;margin:.8rem 0 0 1rem}
 .move{display:flex;align-items:center}
-.name{flex:1;line-height:1.16}
+.name{flex:1;font-weight:800;line-height:1.08}
 
-.columns{flex:1;min-height:0;display:flex;margin-top:4rem}
-.columns .group{flex:1 1 auto;display:flex;flex-direction:column}
-.columns .group+.group{margin-left:3rem}
-.columns .moves{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
-.columns .qty{width:9rem;height:8rem;font-size:5.8rem;margin-right:2.2rem}
-.columns .name{font-size:4.6rem;transform-origin:0 50%}
+.columns,.cards{flex:1;min-height:0;display:flex;margin-top:3.4rem}
+.columns .group,.card{flex:1 1 0;display:flex;flex-direction:column}
+.columns .group+.group,.card+.card{margin-left:3rem}
+.columns .moves,.card ul{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+.columns .qty{width:11rem;height:9.6rem;font-size:7rem;margin-right:2.6rem}
+.columns .name{font-size:6.2rem}
 
 .stack{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly}
-.stack .qty{min-width:13rem;height:12rem;padding:0 1.6rem;font-size:8.4rem;margin-right:3rem}
-.stack .name{font-size:6.6rem;transform-origin:0 50%}
-.notes p{font-size:5.2rem;line-height:1.15;font-weight:800}
-.kind-skill h2{font-size:15rem;line-height:1.12;margin-top:.6rem}
-.kind-skill .fmt{font-size:5.8rem;margin-top:1rem}
-.tag .band{font-size:5.4rem}
+.stack .qty{min-width:20rem;height:17rem;padding:0 2rem;font-size:12.4rem;margin-right:3.6rem}
+.stack .name{font-size:10.4rem}
+.stack .group:not(.framed){padding-left:2.8rem}
+.stack .framed .moves{padding-top:1.6rem}
+.notes p{font-size:10rem;line-height:1.1}
 
 .kpis{flex:none;display:flex}
-.kpi{display:flex;align-items:center;padding:1.4rem 3rem 1.6rem 2.4rem;border:.4rem solid var(--line);background:rgba(8,8,9,.82);font-size:5rem;line-height:1.15}
-.kpi+.kpi{margin-left:2rem}
-.kpi .icon{color:var(--line);margin-right:1.8rem}
-.kpi span{color:var(--line);margin-right:1.6rem}
-.kpi strong{font-weight:800}
+.kpi{flex:1;display:flex;align-items:center;font-size:7rem;line-height:1.1}
+.kpi strong{margin-left:1.6rem;font-weight:800}
 
 .rules{flex:1;min-height:0;margin-top:1rem;display:flex;flex-direction:column;justify-content:space-between}
-.rules li{display:flex;align-items:center;font-size:4.3rem;line-height:1.14}
-.rules li>span{flex:1}
-.rules .qty{width:7.4rem;height:7.4rem;font-size:5rem;margin-right:2.6rem}
+.rules li{display:flex;align-items:center;font-size:5.4rem;line-height:1.12}
+.rules li>span,.card li>span{flex:1}
+.rules .qty{width:9rem;height:8.4rem;font-size:6rem;margin-right:3rem}
 
-.cards{flex:1;min-height:0;display:flex;margin-top:3.6rem}
-.card{flex:1.55 1 0;display:flex;flex-direction:column;border:.4rem solid var(--line);background:rgba(8,8,9,.76);padding:0 2.4rem 1.4rem}
-.card.short{flex:1 1 0}
-.card+.card{margin-left:3rem}
-.card h3{margin:-2.6rem 0 0 -1rem}
-.card h3 .band{font-size:4.8rem}
-.card ul{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
-.card li{display:flex;align-items:center;font-size:4.3rem;line-height:1.08}
-.card li>span{flex:1}
-.card.short li{font-size:6.8rem;font-weight:800}
-.cat{width:12.6rem;height:8.4rem;font-size:5rem;margin-right:2.6rem}
-.callout{flex:none;display:flex;align-items:center;margin-top:2.2rem;font-size:4.2rem;line-height:1.15;font-weight:800}
-.callout .icon{color:var(--line);margin-right:1.6rem}
+.card{flex-grow:1.7}
+.card.short{flex-grow:1}
+.card li{display:flex;align-items:center;font-size:5.2rem;line-height:1.06}
+.card.short li{font-size:8rem;font-weight:800}
+.cat{width:14rem;height:9.4rem;font-size:5.8rem;margin-right:2.6rem}
+.callout{flex:none;margin-top:1.8rem;font-size:5rem;line-height:1.15;font-weight:800}
+
+.kpi .band{font-size:5.6rem}
 
 /* Segundo tamanho, antes de abrir outra tela */
-.size-m h2{font-size:8rem}
-.size-m.kind-skill h2{font-size:10.5rem}
-.size-m .fmt{font-size:6.4rem}
-.size-m .fmt.team{font-size:4.6rem}
-.size-m .band{font-size:4.2rem}
-.size-m .stack .qty{height:7.4rem;min-width:9.6rem;font-size:5.4rem;margin-right:2rem}
-.size-m .stack .name{font-size:4.6rem}
-.size-m .columns .qty{width:7.6rem;height:6.4rem;font-size:4.6rem;margin-right:1.6rem}
-.size-m .columns .name{font-size:3.9rem}
-.size-m .rules li,.size-m .card li{font-size:3.8rem}
-.size-m .rules .qty{width:6rem;height:6rem;font-size:4rem}
-.size-m .card.short li{font-size:5rem}
-.size-m .cat{width:10rem;height:6.4rem;font-size:4rem}
-.size-m .card h3 .band{font-size:3.8rem}
-.size-m .kpi,.size-m .notes p{font-size:4rem}
-.size-m .hint,.size-m .callout{font-size:3.8rem}
+.size-m h2{font-size:7rem}
+.size-m .band{font-size:4.4rem}
+.size-m .format .band{font-size:6rem}
+.size-m .main{font-size:9.6rem}
+.size-m .stack .qty{height:9rem;min-width:12rem;font-size:6.8rem;margin-right:2.6rem}
+.size-m .stack .name,.size-m .notes p{font-size:6rem}
+.size-m .columns .qty{width:9rem;height:7.4rem;font-size:5.4rem;margin-right:2rem}
+.size-m .columns .name{font-size:4.8rem}
+.size-m .rules li,.size-m .card li,.size-m .callout,.size-m .hint{font-size:4.4rem}
+.size-m .rules .qty{width:7.4rem;height:6.8rem;font-size:5rem}
+.size-m .card.short li{font-size:6rem}
+.size-m .cat{width:11.6rem;height:7.2rem;font-size:4.6rem}
+.size-m .kpi{font-size:5rem}
 
 .panel{display:none;padding:16px;background:#1c1c1f;font-size:16px;line-height:1.4}
 .panel label{font-size:20px;font-weight:800}
