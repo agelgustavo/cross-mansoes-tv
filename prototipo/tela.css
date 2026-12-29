@@ -24,7 +24,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bar .primary{background:var(--c);border-color:var(--c)}
 .bar button:disabled{opacity:.4;cursor:default}
 .bar button:focus-visible{outline:.4rem solid #fff;outline-offset:.2rem}
-.bar #edit{margin:0 0 0 auto}
+.bar #edit{margin-right:0}
+#workout{margin:0 1.6rem 0 auto;font-weight:800}
 #count{margin:0 1.6rem 0 1rem;font-weight:800;font-size:2.6rem;font-variant-numeric:tabular-nums}
 #label{font-size:2.4rem;color:#cfcfd4}
 
@@ -53,6 +54,7 @@ mark{background:#fff;color:#0a0a0b;padding:0 .24em;white-space:nowrap;font-weigh
 
 .columns,.cards{flex:1;min-height:0;display:flex;margin-top:3.4rem}
 .columns .group,.card{flex:1 1 0;display:flex;flex-direction:column}
+.columns .group.slim:not(:only-child){flex-grow:.62}
 .columns .group+.group,.card+.card{margin-left:3rem}
 .columns .moves,.card ul{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
 .columns .qty{width:11rem;height:9.6rem;font-size:7rem;margin-right:2.6rem}
@@ -83,6 +85,27 @@ mark{background:#fff;color:#0a0a0b;padding:0 .24em;white-space:nowrap;font-weigh
 
 .kpi .band{font-size:5.6rem}
 
+.qty{text-transform:none}
+.band{flex:none}
+.columns .group:not(.framed){border:.4rem solid var(--line);padding:1.6rem 2.4rem}
+.stack.cols1:not(.many) .group,.stack.cols1:not(.many) .moves{flex:1;min-height:0}
+.index{flex:none;width:1.9em;font-style:normal;font-size:4rem;color:#d6d6da;text-align:right;margin-right:1.4rem}
+.name small{display:block;font-size:.62em;font-weight:600;line-height:1.15;margin-top:.1em}
+.card.short li>span{white-space:nowrap}
+.rules strong{font-weight:800}
+.stack .group{display:flex;flex-direction:column}
+.stack .moves{display:flex;flex-direction:column;justify-content:space-evenly}
+.stack .move+.move{margin-top:1.4rem}
+.stack.cols2 .qty{min-width:13rem;height:11rem;font-size:7.6rem;margin-right:2.4rem}
+.stack.cols2 .name{font-size:7rem}
+/* duas colunas: blocos lado a lado, ou um bloco lido de cima para baixo */
+.cols2.many{flex-direction:row;flex-wrap:wrap;align-content:space-evenly;justify-content:space-between;align-items:stretch}
+.cols2.many .group{flex:0 0 48.6%}
+.cols2.many .notes{flex:0 0 100%}
+.cols2.many .group:not(.framed){padding:2rem 2.4rem;border:.4rem solid var(--line)}
+.cols2:not(.many) .moves{display:block;-webkit-columns:2;columns:2;column-gap:4rem}
+.cols2:not(.many) .move{margin:0;padding:.8rem 0;break-inside:avoid}
+
 /* Segundo tamanho, antes de abrir outra tela */
 .size-m h2{font-size:7rem}
 .size-m .band{font-size:4.4rem}
@@ -90,6 +113,8 @@ mark{background:#fff;color:#0a0a0b;padding:0 .24em;white-space:nowrap;font-weigh
 .size-m .main{font-size:9.6rem}
 .size-m .stack .qty{height:9rem;min-width:12rem;font-size:6.8rem;margin-right:2.6rem}
 .size-m .stack .name,.size-m .notes p{font-size:6rem}
+.size-m .stack.cols2 .qty{min-width:11rem;height:8.4rem;font-size:5.8rem;margin-right:2rem}
+.size-m .stack.cols2 .name{font-size:5.4rem}
 .size-m .columns .qty{width:9rem;height:7.4rem;font-size:5.4rem;margin-right:2rem}
 .size-m .columns .name{font-size:4.8rem}
 .size-m .rules li,.size-m .card li,.size-m .callout,.size-m .hint{font-size:4.4rem}

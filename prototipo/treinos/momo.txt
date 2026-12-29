@@ -1,0 +1,57 @@
+WOD
+HYBRID RUN | MOMO
+FOR TIME
+1.000 m Run
+300 m KB/DB Farmer Carry (PSE 8-9)
+60/42 Cal Bike
+300 m KB/DB Farmer Carry (PSE 8-9)
+1.000 m Run
+30 Strict Pull-Ups
+1.000 m Row
+60 Wall Balls
+1.000 m Run
+Time Cap: 60’
+Score: Tempo total
+
+ADAPTAÇÕES
+RUN
+RX+: 1.000 m
+RX: 1.000 m
+INT: 800 m
+SC: 600 m
+INI: 600 m
+
+KB/DB FARMER CARRY | PSE 8-9
+RX+: 300 m
+RX: 300 m
+INT: 300 m
+SC: 300 m
+INI: 300 m
+
+BIKE
+RX+: 60/42 Cal
+RX: 60/42 Cal
+INT: 50/35 Cal
+SC: 40/28 Cal
+INI: 40/28 Cal
+
+STRICT PULL-UPS
+RX+: 30 Strict Pull-Ups
+RX: 30 Strict Pull-Ups
+INT: 20 Strict Pull-Ups
+SC: 30 Ring Rows
+INI: 30 Ring Rows
+
+ROW
+RX+: 1.000 m
+RX: 1.000 m
+INT: 1.000 m
+SC: 1.000 m
+INI: 1.000 m
+
+WALL BALLS
+RX+: 60 reps
+RX: 60 reps
+INT: 60 reps
+SC: 60 reps
+INI: 60 reps

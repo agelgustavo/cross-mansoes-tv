@@ -4,7 +4,7 @@
   "use strict";
   var L = window.LeitorTreino, $ = function (id) { return document.getElementById(id); };
   var stage = $("stage"), area = $("area"), source = $("source");
-  var KEY = "mansoes-prototipo-texto-v2", original = "", pages = [], at = 0;
+  var KEY = "mansoes-prototipo-texto-v3-", original = "", pages = [], at = 0, list = [], chosen = 0;
 
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
@@ -21,18 +21,21 @@
   function mark(text) {
     return esc(text).replace(/(\d) (?=[A-Za-zÀ-ú])/g, "$1\u00a0").replace(/\*(\S(?:[^*]*\S)?)\*|(\d+(?:[.,]\d+)?(?:\/\d+(?:[.,]\d+)?)?\s?(?:kg|lb)\b|\bSync \d+)/gi, function (all, own, auto) {
       return "<mark>" + (own || auto) + "</mark>";
-    });
+    }).replace(/\((<mark>[^<]*<\/mark>)\)| \| (?=<mark>)/g, function (all, only) { return only || " "; });
   }
   // Título à esquerda e formato (AMRAP, FOR TIME…) grande à direita.
   function head(text, s) { return '<div class="head">' + (text ? title(text) : "") + formats(s) + "</div>"; }
   function title(text) { return "<h2>" + esc(text) + "</h2>"; }
   function band(text, cls) { return '<span class="band ' + (cls || "") + '"><span>' + esc(text) + "</span></span>"; }
   function item(m) {
-    return '<li class="move"><b class="qty"><span>' + esc(m.qty) + '</span></b><span class="name">' + mark(m.name) +
-      (m.detail ? " <mark>" + esc(m.detail) + "</mark>" : "") + "</span></li>";
+    var long = m.detail.length > 22, sub = (long ? [m.detail] : []).concat(m.sub || []);
+    return '<li class="move">' + (m.index ? '<i class="index">' + esc(m.index) + ".</i>" : "") +
+       (m.qty ? '<b class="qty"><span>' + esc(m.qty.replace(/^max$/i, "MAX")) + "</span></b>" : "") + '<span class="name">' + mark(m.name) +
+      (m.detail && !long ? " <mark>" + esc(m.detail) + "</mark>" : "") +
+      each(sub, function (x) { return ' <small>' + mark(x) + "</small>"; }) + "</span></li>";
   }
   function group(g) {
-    return '<section class="group' + (g.title ? " framed" : "") + '">' +
+    return '<section class="group' + (g.title ? " framed" : "") + (g.items.length < 2 ? " slim" : "") + '">' +
       (g.title ? "<h3>" + band(g.title) + "</h3>" : "") +
       each(g.notes, function (n) { return '<p class="hint">' + esc(n) + "</p>"; }) +
       (g.items.length ? '<ul class="moves">' + each(g.items, item) + "</ul>" : "") + "</section>";
@@ -58,27 +61,21 @@
           (i === all.length - 1 ? notes(s) + kpis(s) : "");
       });
     },
-    skill: function (s, n) {
+    wod: function (s, n, cols) {
       var sets = s.groups.length ? chunk(s.groups, n) : [[]];
       return sets.map(function (gs, i, all) {
-        var last = i === all.length - 1;
-        return head(s.label, s) + (s.title ? '<p class="main">' + esc(s.title) + "</p>" : "") +
-          '<div class="stack">' + each(gs, group) + (last ? notes(s) : "") + "</div>" + (last ? kpis(s) : "");
-      });
-    },
-    wod: function (s, n) {
-      var sets = s.groups.length ? chunk(s.groups, n) : [[]];
-      return sets.map(function (gs, i, all) {
-        var last = i === all.length - 1;
-        return head(s.title, s) +
-          '<div class="stack">' + each(gs, group) + (last ? notes(s) : "") + "</div>" + (last ? kpis(s) : "");
+        var last = i === all.length - 1, wod = s.kind === "wod";
+        return head(wod ? s.title || s.label : s.label, s) +
+          (!wod && s.title ? '<p class="main">' + mark(s.title) + "</p>" : "") +
+          '<div class="stack cols' + cols + (gs.length > 1 ? " many" : "") + '">' + each(gs, group) + (last ? notes(s) : "") + "</div>" +
+          (last ? kpis(s) : "");
       });
     },
     rules: function (s, n) {
       var count = 0;
       return chunk(s.notes, n).map(function (ns) {
         return title("Regras") + '<ol class="rules">' + each(ns, function (r) {
-          return '<li><b class="qty"><span>' + ++count + "</span></b><span>" + mark(r) + "</span></li>";
+          return '<li><b class="qty"><span>' + ++count + "</span></b><span>" + mark(r).replace(/^([^:<]{2,45}:)/, "<strong>$1</strong>") + "</span></li>";
         }) + "</ol>";
       });
     },
@@ -88,7 +85,8 @@
         return title("Adaptações") + '<div class="cards">' + each(ms, function (m) {
           var rows = s.categories.filter(function (c) { return m.values[c]; });
           var short = rows.every(function (c) { return m.values[c].length < 14; });
-          return '<section class="card' + (short ? " short" : "") + '"><h3>' + band(m.name) + "</h3><ul>" + each(rows, function (c) {
+          return '<section class="card' + (short ? " short" : "") + '"><h3>' + band(m.name) + "</h3>" +
+            each(m.notes, function (x) { return '<p class="hint">' + mark(x) + "</p>"; }) + "<ul>" + each(rows, function (c) {
             return '<li><b class="cat"><span>' + esc(c) + "</span></b><span>" + (short ? esc : mark)(m.values[c]) + "</span></li>";
           }) + "</ul></section>";
         }) + "</div>" + (i === all.length - 1 && s.notes.length
@@ -96,7 +94,7 @@
       });
     },
   };
-  draw.accessory = draw.skill;
+  draw.accessory = draw.skill = draw.wod;
 
   function units(s) {
     return s.kind === "rules" ? s.notes.length : s.kind === "adaptations" ? s.movements.length : s.groups.length;
@@ -110,12 +108,12 @@
   function overflows() {
     // Letra inclinada passa um pouco da própria caixa; a folga cobre só isso.
     var slack = 1.5 * parseFloat(getComputedStyle(document.documentElement).fontSize);
-    var wide = [].some.call(area.querySelectorAll(".head,h2,h3,.main,.format,.group,.name,.rules li,.card,.card li,.kpis,.kpi"), function (el) {
+    var wide = [].some.call(area.querySelectorAll(".head,h2,h3,.main,.format,.group,.name,.rules li,.card,.card li,.card li>span,.moves,.kpis,.kpi"), function (el) {
       return el.scrollWidth > el.clientWidth + slack;
     });
     if (wide) return true;
     var pad = parseFloat(getComputedStyle(area).paddingBottom) / 2;
-    return [area].concat([].slice.call(area.querySelectorAll(".stack,.columns .group,.columns .moves,.rules,.card,.card ul"))).some(function (box) {
+    return [area].concat([].slice.call(area.querySelectorAll(".stack,.stack .group,.stack .moves,.columns .group,.columns .moves,.rules,.card,.card ul"))).some(function (box) {
       var r = box.getBoundingClientRect(), limit = box === area ? r.bottom - pad : r.bottom + 1;
       return [].some.call(box.children, function (el) {
         var c = el.getBoundingClientRect();
@@ -134,10 +132,14 @@
     return done ? copy : null;
   }
   function fit(s) {
-    var max = Math.max(1, units(s)), sizes = ["g", "m"], best = null;
-    for (var n = 1; n <= max; n++)
-      for (var z = 0; z < sizes.length; z++) {
-        best = draw[s.kind](s, n).map(function (html) { return { kind: s.kind, label: s.label, size: sizes[z], html: html }; });
+    var program = draw[s.kind] === draw.wod, max = Math.max(1, units(s)), best = null;
+    // Letra grande antes da menor; uma coluna antes de duas.
+    var tries = program ? [["g", 1], ["g", 2], ["m", 1], ["m", 2]] : [["g", 1], ["m", 1]];
+    // Mais de três quadros lado a lado deixa a leitura apertada.
+    var from = s.kind === "adaptations" ? Math.ceil(max / 3) : s.kind === "warmup" ? Math.ceil(max / 2) : 1;
+    for (var n = Math.max(1, from); n <= max; n++)
+      for (var z = 0; z < tries.length; z++) {
+        best = draw[s.kind](s, n, tries[z][1]).map(function (html) { return { kind: s.kind, label: s.label, size: tries[z][0], html: html }; });
         if (best.every(function (p) { put(p); return !overflows(); })) return best;
       }
     var smaller = s.groups.length && splitGroups(s);
@@ -192,13 +194,13 @@
 
   var timer;
   source.addEventListener("input", function () {
-    try { localStorage.setItem(KEY, source.value); } catch (e) { /* sem armazenamento */ }
+    try { localStorage.setItem(KEY + list[chosen][0], source.value); } catch (e) { /* sem armazenamento */ }
     clearTimeout(timer);
     timer = setTimeout(build, 200);
   });
   $("restore").addEventListener("click", function () {
     source.value = original;
-    try { localStorage.removeItem(KEY); } catch (e) { /* sem armazenamento */ }
+    try { localStorage.removeItem(KEY + list[chosen][0]); } catch (e) { /* sem armazenamento */ }
     build();
   });
   $("prev").addEventListener("click", function () { show(at - 1); });
@@ -209,22 +211,39 @@
     var k = e.keyCode;
     if (e.key === "ArrowRight" || e.key === "Right" || k === 39) { show(at + 1); e.preventDefault(); }
     else if (e.key === "ArrowLeft" || e.key === "Left" || k === 37) { show(at - 1); e.preventDefault(); }
+    else if (e.key === "ArrowUp" || e.key === "Up" || k === 38) { open(chosen - 1); e.preventDefault(); }
+    else if (e.key === "ArrowDown" || e.key === "Down" || k === 40) { open(chosen + 1); e.preventDefault(); }
   });
   window.addEventListener("resize", resize);
   clock();
   setInterval(clock, 15000);
 
-  function start(text) {
-    original = text.trim();
-    var saved = null;
-    try { saved = localStorage.getItem(KEY); } catch (e) { /* sem armazenamento */ }
-    source.value = saved || original;
-    var fonts = document.fonts && document.fonts.load
-      ? Promise.all(["20px Anton", "600 20px Fira Sans Condensed", "800 20px Fira Sans Condensed"].map(function (f) { return document.fonts.load(f); }))
-      : Promise.resolve();
-    fonts.catch(function () {}).then(function () { resize(); document.body.classList.add("ready"); });
+  $("other").addEventListener("click", function () { open(chosen + 1); });
+  function open(i) {
+    chosen = (i + list.length) % list.length;
+    var entry = list[chosen], id = entry[0];
+    return get("./treinos/" + id + ".txt").then(function (r) { return r.text(); }).then(function (text) {
+      if (list[chosen][0] !== id) return; // já trocou de novo
+      original = text.trim();
+      var saved = null;
+      try { saved = localStorage.getItem(KEY + id); } catch (e) { /* sem armazenamento */ }
+      source.value = saved || original;
+      $("workout").textContent = entry[1];
+      at = 0;
+      resize();
+      try { history.replaceState(null, "", "#" + id); } catch (e) { /* só o endereço não muda */ }
+    }).catch(function () { $("workout").textContent = "Não foi possível abrir " + entry[1]; });
   }
-  fetch("./treino.txt", { cache: "no-store" })
-    .then(function (r) { if (!r.ok) throw Error(r.status); return r.text(); })
-    .then(start, function () { start("WOD:\nNão foi possível carregar o treino."); });
+  function get(url) {
+    return fetch(url, { cache: "no-store" }).then(function (r) { if (!r.ok) throw Error(r.status); return r; });
+  }
+  var fonts = document.fonts && document.fonts.load
+    ? Promise.all(["20px Anton", "600 20px Fira Sans Condensed", "800 20px Fira Sans Condensed"].map(function (f) { return document.fonts.load(f); })).catch(function () {})
+    : Promise.resolve();
+  fonts.then(function () { return get("./treinos/index.json"); }).then(function (r) { return r.json(); }).then(function (all) {
+    list = all;
+    var ids = list.map(function (w) { return w[0]; });
+    return open(Math.max(0, ids.indexOf(location.hash.slice(1))));
+  }).catch(function () { area.innerHTML = '<p class="hint">Não foi possível carregar os treinos.</p>'; })
+    .then(function () { document.body.classList.add("ready"); });
 })();
