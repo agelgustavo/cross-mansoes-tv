@@ -20,3 +20,6 @@ Todos os treinos, em imagem ou HTML, devem usar o mesmo cabeçalho e rodapé fix
 
 ## Treino em texto (padrão desde 29/12/2026)
 O proprietário definiu como padrão as telas só com texto e marcações, sem personagem: vermelho para CrossFit, azul para Hybrid Run e Hyrox. O coach escreve o treino no editor (formato "Texto na tela") e a TV monta as telas com o código de `tela/`; regras em `tela/MODELO.md`. Imagens continuam disponíveis no editor ("Imagens prontas") para quando fizerem sentido, e os treinos já publicados em imagem não mudam. `/prototipo/` segue como página para testar formatos novos.
+
+## Publicar treino pelo chat
+Quando o coach mandar um treino para um dia, seguir `.claude/skills/publicar-treino/SKILL.md`: prévia, ok do coach e publicação com `scripts/publicar/treino.mjs`.

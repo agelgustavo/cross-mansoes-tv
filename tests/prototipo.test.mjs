@@ -66,3 +66,10 @@ test('Hyrox: azul, quatro blocos e frases fora dos movimentos', () => {
   assert.deepEqual(by(w, 'adaptations').categories, ['RX', 'INT', 'SC']);
   assert.equal(by(w, 'adaptations').movements.length, 6);
 });
+
+test('"CROSSFIT | ..." depois da técnica abre o WOD mesmo sem a linha Wod', () => {
+  const w = parse('Aquecimento\n10 Air Squats\n\ntecnica\n"Heavy Clean"\n\n"CROSSFIT | WOD PRINCIPAL\nAMRAP 10\'\n- 5 Burpees"');
+  assert.deepEqual(w.sections.map((s) => s.kind), ['warmup', 'skill', 'wod']);
+  assert.equal(by(w, 'skill').title, 'Heavy Clean');
+  assert.deepEqual([by(w, 'wod').title, by(w, 'wod').formats], ['WOD PRINCIPAL', ["AMRAP 10'"]]);
+});
