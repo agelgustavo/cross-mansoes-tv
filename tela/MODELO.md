@@ -16,7 +16,7 @@ Padrão dos treinos em texto desde 29/12/2026. Usado pela TV, pelo editor e pela
 ## Como escrever
 
 - Seções: `Aquecimento`, `Técnica`, `WOD`, `Regras`, `Adaptações`, `Optional Accessory`.
-- `CROSSFIT`, `HYBRID RUN` ou `HYROX` no começo do WOD define a cor (os dois últimos em azul). Com nome: `HYBRID RUN | MOMO`.
+- `CROSSFIT`, `HYBRID RUN` ou `HYROX` no começo do WOD define a cor (os dois últimos em azul). Com nome: `HYBRID RUN | MOMO`. Depois de outra seção, essa linha já abre o WOD, mesmo sem `WOD` antes.
 - Linha em branco separa blocos. Linha terminada em `:` ou `...` abre um bloco com título.
 - `10 Air Squats (leve)`: quantidade, movimento e detalhe. Detalhe curto vira marca branca.
 - `21-15-9` sozinho vale para os movimentos logo abaixo.

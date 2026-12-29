@@ -1,6 +1,6 @@
 # Envio econômico de artes prontas
 
-O padrão é treino em texto: calendário → + → colar o texto → conferir a prévia → Aprovar. O roteiro abaixo vale só quando o treino for em imagem.
+O caminho mais rápido é mandar o treino em texto para o Claude no chat do projeto; ele segue `.claude/skills/publicar-treino/SKILL.md`. Pelo site, o padrão também é treino em texto: calendário → + → colar o texto → conferir a prévia → Aprovar. O roteiro abaixo vale só quando o treino for em imagem.
 
 Produção: workout-content-production. Homologação: workout-content-homolog.
 As páginas aprovadas ficam em catalog.json; imagens em media/<SHA256>.png.

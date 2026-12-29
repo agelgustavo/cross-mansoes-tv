@@ -176,6 +176,8 @@
       var inline = line.match(/^([^:]{3,20}):\s*(.+)$/);
       var h2 = inline && sectionOf(inline[1]);
       if (h2) return void found.push((current = { kind: h2[0], label: h2[1], lines: [inline[2]] }));
+      // "CROSSFIT | ..." depois de outra seção começa o WOD, mesmo sem a linha "Wod".
+      if (current && current.kind !== "wod" && /^(crossfit|hybrid run|hyrox)\s*(\||$)/i.test(line)) current = null;
       if (!current) found.push((current = { kind: "wod", label: "WOD", lines: [] }));
       current.lines.push(line);
     });
