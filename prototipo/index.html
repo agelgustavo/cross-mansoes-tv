@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treino em texto na TV</title>
+<meta name="claude:search" content="Protótipo que transforma um treino de CrossFit escrito em texto em telas de TV: aquecimento, técnica, WOD, regras e adaptações. Navega por setas e permite editar o texto e ver a tela mudar na hora. Só texto e marcações em preto, vermelho e branco.">
+<link rel="stylesheet" href="./tela.css">
+</head>
+<body>
+<main id="frame">
+  <div id="stage" class="stage crossfit">
+    <header class="top">
+      <img src="./logo.png" alt=""><strong>Mansões Crosstraining</strong><span id="mode">CrossFit</span>
+      <span id="date"></span><time id="clock" aria-label="Horário de Brasília">--:--</time>
+    </header>
+    <div id="area" class="area" aria-live="polite"></div>
+    <nav class="bar" aria-label="Navegação do treino">
+      <button id="prev" type="button">◀ Anterior</button><button id="next" type="button" class="primary">Próxima ▶</button>
+      <span id="count"></span><span id="label"></span>
+      <span id="workout"></span><button id="other" type="button">Outro treino ▼</button>
+      <button id="edit" type="button">Editar texto</button>
+    </nav>
+  </div>
+</main>
+<aside class="panel">
+  <label for="source">Texto do treino</label>
+  <textarea id="source" spellcheck="false"></textarea>
+  <p id="warning" role="status"></p>
+  <p class="help">Edite ou cole outro treino. A tela muda enquanto você digita. Para destacar um trecho, escreva *entre asteriscos*. A edição fica só neste aparelho.</p>
+  <button id="restore" type="button">Voltar ao treino original</button>
+</aside>
+<script src="./leitor.js"></script>
+<script src="./tela.js"></script>
+</body>
+</html>

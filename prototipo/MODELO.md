@@ -1,0 +1,28 @@
+# Modelo de treino em texto
+
+Aprovado por Turim em 29/12/2026 para testes com outros formatos de treino. Página: `/prototipo/`.
+
+## Visual
+
+- Só texto e marcações. Sem personagem, textura de fundo ou ícone.
+- Fundo preto, texto branco. Vermelho no CrossFit e azul no Hybrid Run, só em etiquetas e quadros.
+- Etiqueta colorida: repetições, distância, tempo, sequência (`21-15-9`) e categoria.
+- Marca branca: carga, `Sync N` e trechos escritos `*entre asteriscos*`.
+- Quadro com título: bloco com regra própria e cada movimento das adaptações.
+- Títulos curtos em caixa alta; movimentos como foram escritos.
+- Não cabe? Primeiro duas colunas, depois o segundo tamanho de letra, depois outra tela. Nunca menor que isso.
+- Adaptações: no máximo três quadros por tela, na ordem RX+, RX, INT, SC, INI.
+
+## Como escrever
+
+- Seções: `Aquecimento`, `Técnica`, `WOD`, `Regras`, `Adaptações`, `Optional Accessory`.
+- `CROSSFIT | NOME` ou `HYBRID RUN | NOME` no começo do WOD define a cor e o título.
+- Linha em branco separa blocos. Linha terminada em `:` ou `...` abre um bloco com título.
+- `10 Air Squats (leve)`: quantidade, movimento e detalhe. Detalhe curto vira marca branca.
+- `21-15-9` sozinho vale para os movimentos logo abaixo.
+- `Time Cap:`, `Score:`, `Rest:` e `Descanso:` vão para o rodapé da tela.
+- Linha não reconhecida aparece como observação. Nada some e nada é inventado.
+
+## Incluir um treino
+
+Salvar o texto em `treinos/<nome>.txt` e pôr `["<nome>", "Título"]` no começo de `treinos/index.json`. Os testes conferem todos os treinos da lista: palavras, cortes e tamanho da letra.
