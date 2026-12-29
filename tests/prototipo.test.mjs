@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-await import('../prototipo/leitor.js');
+await import('../tela/leitor.js');
 const { parse } = globalThis.LeitorTreino;
 const source = readFileSync(new URL('../prototipo/treinos/duplas-clean-jerk.txt', import.meta.url), 'utf8');
 const by = (w, kind) => w.sections.find((s) => s.kind === kind);

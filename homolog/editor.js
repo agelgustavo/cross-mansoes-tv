@@ -9,6 +9,7 @@ import {
   extension,
   approve,
   validateDraft,
+  upgradeDraft,
 } from "./model.js";
 import { GitHubStore, digest } from "./github.js";
 import { localGet, localPut, normalizeImage } from "./local.js";
@@ -22,7 +23,38 @@ let draft,
   urls = [],
   saveTimer,
   polling = false,
-  aiReady = false;
+  aiReady = false,
+  textPages = [],
+  textAt = 0,
+  textKey = "",
+  typing;
+// Divide as telas numa área do tamanho da TV; a prévia só muda a escala.
+const Tela = window.MansoesTela,
+  meter = document.createElement("div"),
+  meterArea = document.createElement("div");
+meter.className = "tela";
+meter.setAttribute("aria-hidden", "true");
+meter.style.cssText =
+  "position:fixed;left:-9999px;top:0;width:1920px;height:976px;visibility:hidden";
+meterArea.className = "area";
+meter.append(meterArea);
+document.body.append(meter);
+const isText = () => draft.format === "text";
+function layoutText() {
+  const key = `${draft.mode}\n${draft.script}`;
+  if (key === textKey) return;
+  textKey = key;
+  meter.classList.toggle("hybrid", draft.mode === "hybrid");
+  const workout = Tela.parse(draft.script);
+  textPages = Tela.paginate(meterArea, workout);
+  meterArea.replaceChildren();
+  textAt = Math.max(0, Math.min(textAt, textPages.length - 1));
+  $("script-warning").textContent = textPages.some((p) => p.tight)
+    ? "Uma linha é longa demais para a TV. Encurte ou quebre em duas."
+    : workout.mode === "hybrid" && draft.mode !== "hybrid"
+      ? "O texto é de Hybrid Run ou Hyrox, mas a modalidade escolhida é CrossFit."
+      : "";
+}
 const dateText = () =>
   new Date(date + "T12:00:00").toLocaleDateString("pt-BR", {
     weekday: "long",
@@ -65,7 +97,8 @@ function updateApproval() {
   let ready = false;
   try {
     validateDraft(draft);
-    ready = true;
+    ready =
+      !isText() || (textPages.length > 0 && !textPages.some((p) => p.tight));
   } catch {}
   $("approve").disabled = busy || !ready || !$("reviewed").checked;
 }
@@ -97,21 +130,67 @@ function imageURL(page) {
   }
   return page.path ? rawURL(page.path) : "";
 }
+function previewText() {
+  layoutText();
+  const page = textPages[textAt];
+  $("preview-title").textContent = page ? page.label : "Sua tela aparece aqui";
+  $("preview-caption").textContent = page ? page.label : "";
+  $("preview-count").textContent =
+    `${page ? textAt + 1 : 0} / ${textPages.length}`;
+  $("preview-prev").disabled = textAt <= 0;
+  $("preview-next").disabled = textAt >= textPages.length - 1;
+  if (!page) {
+    const box = document.createElement("div");
+    box.className = "empty-preview";
+    const h = document.createElement("h3");
+    h.textContent = "Escreva ou cole o treino";
+    box.append(h);
+    $("stage").append(box);
+    return;
+  }
+  const tela = document.createElement("div"),
+    area = document.createElement("div");
+  tela.className = draft.mode === "hybrid" ? "tela hybrid" : "tela";
+  area.className = "area";
+  tela.append(area);
+  $("stage").append(tela);
+  Tela.scale(tela);
+  Tela.show(area, page);
+}
+function step(delta) {
+  if (!isText()) return select(selected + delta);
+  textAt = Math.max(0, Math.min(textAt + delta, textPages.length - 1));
+  preview();
+}
+function showLarge() {
+  $("large-preview").replaceChildren(
+    document.querySelector(".tv-shell").cloneNode(true),
+  );
+  const tela = $("large-preview").querySelector(".tela");
+  if (tela) Tela.scale(tela);
+  wireLarge();
+}
 function preview() {
   for (const url of urls) URL.revokeObjectURL(url);
   urls = [];
-  const p = current(),
-    title = p?.title || "Página sem título";
-  $("preview-title").textContent = p ? title : "Sua página aparece aqui";
-  $("preview-caption").textContent = p ? title : "";
-  $("preview-count").textContent =
-    `${p ? selected + 1 : 0} / ${draft.pages.length}`;
   $("preview-mode").textContent = MODES[draft.mode].toUpperCase();
   document.documentElement.style.setProperty(
     "--accent",
     draft.mode === "hybrid" ? "#2f9bf2" : "#ef303b",
   );
   $("stage").replaceChildren();
+  $("stage").classList.toggle("is-text", isText());
+  if (isText()) {
+    previewText();
+    if ($("preview-dialog").open) showLarge();
+    return;
+  }
+  const p = current(),
+    title = p?.title || "Página sem título";
+  $("preview-title").textContent = p ? title : "Sua página aparece aqui";
+  $("preview-caption").textContent = p ? title : "";
+  $("preview-count").textContent =
+    `${p ? selected + 1 : 0} / ${draft.pages.length}`;
   const src = p && imageURL(p);
   if (src) {
     const img = document.createElement("img");
@@ -149,17 +228,12 @@ function preview() {
   }
   $("preview-prev").disabled = selected <= 0;
   $("preview-next").disabled = selected >= draft.pages.length - 1;
-  if ($("preview-dialog").open) {
-    $("large-preview").replaceChildren(
-      document.querySelector(".tv-shell").cloneNode(true),
-    );
-    wireLarge();
-  }
+  if ($("preview-dialog").open) showLarge();
 }
 function wireLarge() {
   const buttons = $("large-preview").querySelectorAll("button");
-  buttons[0]?.addEventListener("click", () => select(selected - 1));
-  buttons[1]?.addEventListener("click", () => select(selected + 1));
+  buttons[0]?.addEventListener("click", () => step(-1));
+  buttons[1]?.addEventListener("click", () => step(1));
 }
 function select(i) {
   selected = Math.max(0, Math.min(i, draft.pages.length - 1));
@@ -170,6 +244,10 @@ function render() {
   $("workout-title").value = draft.title;
   $("workout-text").value = draft.text;
   $("prompt").value = draft.prompt;
+  $("format").value = draft.format;
+  if ($("script").value !== draft.script) $("script").value = draft.script;
+  $("text-panel").hidden = !isText();
+  $("images-panel").hidden = isText();
   $("pages").innerHTML = draft.pages
     .map(
       (p, i) =>
@@ -192,8 +270,9 @@ function render() {
 }
 async function load(mode) {
   const local = await localGet(keyOf(date, mode)).catch(() => null);
-  draft = local || newDraft(date, mode);
+  draft = upgradeDraft(local || newDraft(date, mode));
   selected = 0;
+  textAt = 0;
   dirty = !!local;
   if (!local) {
     try {
@@ -201,6 +280,8 @@ async function load(mode) {
       const published = catalog?.workouts?.[keyOf(date, mode)];
       if (published) {
         draft.title = published.title;
+        draft.format = published.format === "text" ? "text" : "images";
+        draft.script = published.text || "";
         draft.pages = published.pages.map((p) => ({ ...p, status: "ready" }));
         draft.publishedRevision = published.revision;
       }
@@ -255,7 +336,7 @@ async function connect(event) {
     const remote = await store.read(`drafts/${date}-${draft.mode}.json`);
     if (remote.data) {
       if (!dirty) {
-        draft = { ...remote.data, cloudSha: remote.sha };
+        draft = upgradeDraft({ ...remote.data, cloudSha: remote.sha });
         selected = 0;
         render();
       } else if (draft.cloudSha !== remote.sha) {
@@ -267,7 +348,7 @@ async function connect(event) {
         b.textContent = "Abrir rascunho do GitHub";
         b.onclick = () => {
           downloadDraft();
-          draft = { ...remote.data, cloudSha: remote.sha };
+          draft = upgradeDraft({ ...remote.data, cloudSha: remote.sha });
           dirty = false;
           render();
           changed();
@@ -442,6 +523,22 @@ $("workout-text").oninput = (e) => {
   draft.text = e.target.value;
   changed();
 };
+$("script").oninput = (e) => {
+  draft.script = e.target.value;
+  changed();
+  // Enquanto a prévia não acompanha o texto, não dá para aprovar.
+  $("approve").disabled = true;
+  clearTimeout(typing);
+  typing = setTimeout(() => {
+    preview();
+    updateApproval();
+  }, 250);
+};
+$("format").onchange = (e) => {
+  draft.format = e.target.value;
+  changed();
+  render();
+};
 $("prompt").oninput = (e) => {
   draft.prompt = e.target.value;
   changed();
@@ -543,8 +640,8 @@ $("approve").onclick = () => {
     );
   });
 };
-$("preview-prev").onclick = () => select(selected - 1);
-$("preview-next").onclick = () => select(selected + 1);
+$("preview-prev").onclick = () => step(-1);
+$("preview-next").onclick = () => step(1);
 $("preview-button").onclick = () => {
   $("preview-dialog").showModal();
   preview();
@@ -553,7 +650,7 @@ $("close-preview").onclick = () => $("preview-dialog").close();
 $("preview-dialog").addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
     e.preventDefault();
-    select(selected + (e.key === "ArrowRight" ? 1 : -1));
+    step(e.key === "ArrowRight" ? 1 : -1);
   }
 });
 $("library-button").onclick = () => {
@@ -683,6 +780,7 @@ if (!validDate(date)) {
   $("preview-date").textContent = date.split("-").reverse().join("/");
   await run(async () => {
     message("Carregando rascunho…");
+    await Tela.ready();
     await load("crossfit");
     if ($("message").textContent === "Carregando rascunho…") message("");
   });

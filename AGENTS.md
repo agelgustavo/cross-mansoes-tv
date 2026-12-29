@@ -18,5 +18,5 @@ A orientação mais recente substitui a regra anterior de textos exclusivamente 
 ## Cabeçalho e rodapé únicos
 Todos os treinos, em imagem ou HTML, devem usar o mesmo cabeçalho e rodapé fixos e sempre visíveis. Apenas a área central muda; preservar relógio, data, logo, navegação e troca de modalidade.
 
-## Treino em texto (em teste desde 29/12/2026)
-O proprietário aprovou um modelo só com texto e marcações, sem personagem, para testar com vários formatos de treino. Regras em `prototipo/MODELO.md`. Enquanto o teste durar, ele fica em `/prototipo/`; calendário, editor e artes publicadas seguem as regras acima.
+## Treino em texto (padrão desde 29/12/2026)
+O proprietário definiu como padrão as telas só com texto e marcações, sem personagem: vermelho para CrossFit, azul para Hybrid Run e Hyrox. O coach escreve o treino no editor (formato "Texto na tela") e a TV monta as telas com o código de `tela/`; regras em `tela/MODELO.md`. Imagens continuam disponíveis no editor ("Imagens prontas") para quando fizerem sentido, e os treinos já publicados em imagem não mudam. `/prototipo/` segue como página para testar formatos novos.

@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#090b0e" />
     <title>Adicionar treino · Mansões</title>
+    <link rel="stylesheet" href="./tela/tela.css" />
     <link rel="stylesheet" href="./homolog/editor.css" />
+    <script src="./tela/leitor.js" defer></script>
+    <script src="./tela/render.js" defer></script>
     <script type="module" src="./homolog/editor.js"></script>
   </head>
   <body>
@@ -37,7 +40,7 @@
             <label
               >Modalidade<select id="mode">
                 <option value="crossfit">CrossFit</option>
-                <option value="hybrid">Hybrid Run</option>
+                <option value="hybrid">Hybrid Run / Hyrox</option>
               </select></label
             ><label
               >Nome do treino <span class="optional">opcional</span
@@ -46,6 +49,30 @@
                 maxlength="120"
                 placeholder="Ex.: Momo, Halloween, treino do dia"
             /></label>
+            <label
+              >Formato<select id="format">
+                <option value="text">Texto na tela (padrão)</option>
+                <option value="images">Imagens prontas</option>
+              </select></label
+            >
+            <div id="text-panel">
+              <label
+                >Treino<textarea
+                  id="script"
+                  rows="18"
+                  maxlength="20000"
+                  spellcheck="false"
+                  placeholder="AQUECIMENTO&#10;10 Air Squats&#10;&#10;WOD&#10;CROSSFIT&#10;AMRAP 10'&#10;5 Power Cleans&#10;&#10;ADAPTAÇÕES&#10;Power Clean&#10;RX: 60/43 kg&#10;SC: 40/28 kg"
+                ></textarea></label
+              >
+              <p class="hint">
+                Use os títulos Aquecimento, Técnica, WOD, Regras e Adaptações.
+                Cargas ganham destaque sozinhas; *asteriscos* destacam um
+                trecho. Vermelho para CrossFit, azul para Hybrid Run e Hyrox.
+              </p>
+              <p id="script-warning" role="status"></p>
+            </div>
+            <div id="images-panel" hidden>
             <div class="section-head">
               <h2>Páginas</h2>
               <button id="add-page" type="button">+ Adicionar</button>
@@ -139,6 +166,7 @@
                   Gerar arte para avaliação
                 </button>
               </div>
+            </div>
             </div>
           </fieldset>
           <div id="jobs"></div>

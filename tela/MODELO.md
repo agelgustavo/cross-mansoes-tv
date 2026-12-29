@@ -1,6 +1,6 @@
 # Modelo de treino em texto
 
-Aprovado por Turim em 29/12/2026 para testes com outros formatos de treino. Página: `/prototipo/`.
+Padrão dos treinos em texto desde 29/12/2026. Usado pela TV, pelo editor e pela página de teste `/prototipo/`.
 
 ## Visual
 
@@ -25,6 +25,10 @@ Aprovado por Turim em 29/12/2026 para testes com outros formatos de treino. Pág
 - Frase com ponto final é observação: antes dos movimentos fica no alto; depois deles, embaixo.
 - Linha não reconhecida aparece como observação. Nada some e nada é inventado.
 
-## Incluir um treino
+## Publicar um treino
 
-Salvar o texto em `treinos/<nome>.txt` e pôr `["<nome>", "Título"]` no começo de `treinos/index.json`. Os testes conferem todos os treinos da lista: palavras, cortes e tamanho da letra.
+No calendário, `+` no dia → modalidade → colar o texto → conferir a prévia → aprovar.
+
+## Incluir um treino de teste
+
+Salvar o texto em `prototipo/treinos/<nome>.txt` e pôr `["<nome>", "Título"]` no começo de `prototipo/treinos/index.json`. Os testes conferem todos os treinos da lista: palavras, cortes e tamanho da letra.

@@ -77,6 +77,8 @@ async function connect(page) {
 }
 async function editor(page, base = "/homolog/") {
   await page.goto(base + "editor.html?date=2026-11-02");
+  await expect(page.locator("#format")).toBeEnabled();
+  await page.locator("#format").selectOption("images");
   await expect(page.locator("#page-title")).toBeVisible();
 }
 test.beforeEach(async ({ page }) => {
@@ -299,8 +301,9 @@ test("carregamento lento bloqueia edição até a data e o rascunho estarem pron
   );
   await page.goto("/homolog/editor.html?date=2026-11-03");
   await expect(page.locator("#workout-title")).toBeDisabled();
-  await expect(page.locator("#page-title")).toBeVisible();
+  await expect(page.locator("#script")).toBeVisible();
   await expect(page.locator("#workout-title")).toBeEnabled();
+  await page.locator("#format").selectOption("images");
   await page.locator("#page-title").fill("Aquecimento");
   await expect(page.locator("#preview-title")).toHaveText("Aquecimento");
 });
@@ -309,3 +312,60 @@ test('produção aprova na biblioteca de produção e não mistura rascunho de h
  const {files}=await mock(page,'production');await editor(page,'/');await expect(page.locator('.env')).toHaveText('PRODUÇÃO');await connect(page);await page.locator('#page-title').fill('WOD produção');await page.locator('#file').setInputFiles({name:'wod.png',mimeType:'image/png',buffer:image});await page.locator('#save').click();await expect(page.locator('#message')).toContainText('Rascunho salvo');await page.locator('#reviewed').check();await page.locator('#approve').click();await expect(page.locator('#message')).toContainText('TV de produção');expect(files.get('catalog.json').data.workouts['2026-11-02/crossfit'].pages[0].title).toBe('WOD produção');
  const homolog=await context.newPage();const other=await mock(homolog);await editor(homolog);await expect(homolog.locator('#page-title')).toHaveValue('');expect(Object.keys(other.files.get('catalog.json').data.workouts)).toHaveLength(0);await homolog.close();
 });
+
+const crossfit = readFileSync("prototipo/treinos/duplas-clean-jerk.txt", "utf8");
+const hyrox = readFileSync("prototipo/treinos/hyrox-8-sets.txt", "utf8");
+for (const [mode, script, label] of [
+  ["crossfit", crossfit, "CrossFit"],
+  ["hybrid", hyrox, "Hyrox"],
+])
+  test(`${label}: texto é o padrão, vai da prévia à TV sem cortar e na cor certa`, async ({ page }) => {
+    const { files } = await mock(page, "production");
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("/editor.html?date=2026-11-02");
+    await expect(page.locator("#mode")).toBeEnabled();
+    await page.locator("#mode").selectOption(mode);
+    await expect(page.locator("#script")).toBeEnabled();
+    await expect(page.locator("#format")).toHaveValue("text");
+    await connect(page);
+    await page.locator("#script").fill(script);
+    await expect(page.locator("#preview-count")).toHaveText(/^1 \/ [2-9]/);
+    await expect(page.locator("#stage .tela .area")).not.toBeEmpty();
+    await expect(page.locator("#script-warning")).toHaveText("");
+    const screens = (await page.locator("#preview-count").textContent()).split("/")[1].trim();
+    await page.locator("#reviewed").check();
+    await page.locator("#approve").click();
+    await expect(page.locator("#message")).toContainText("Aprovado");
+    expect(files.get("catalog.json").data.workouts[`2026-11-02/${mode}`].format).toBe("text");
+
+    await page.goto("/");
+    await page.locator('.day[data-date="2026-11-02"]').click();
+    // Este dia já tem CrossFit publicado; com Hyrox a TV pergunta a modalidade.
+    if (mode === "hybrid") await page.locator('[data-program="hybrid"]').click();
+    const tela = page.locator("main.tela");
+    await expect(tela).toBeVisible();
+    await expect(tela).toHaveClass(mode === "hybrid" ? "tela hybrid" : "tela");
+    await expect(page.locator(".slide-count")).toHaveText(`1 / ${screens}`);
+    for (let i = 1; i <= Number(screens); i++) {
+      await expect(page.locator(".slide-count")).toHaveText(`${i} / ${screens}`);
+      const cut = await tela.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return [...el.querySelectorAll(".name,.card li,.rules li,.kpi,h2,.band")]
+          .filter((n) => {
+            const r = n.getBoundingClientRect();
+            return r.bottom > box.bottom + 4 || r.right > box.right + 4;
+          })
+          .map((n) => n.textContent);
+      });
+      await page.screenshot({ path: `output/tv-${label}-${i}-${test.info().project.name}.png` });
+      expect(cut).toEqual([]);
+      await page.screenshot({ path: `output/tv-${label}-${i}-${test.info().project.name}.png` });
+      await page.keyboard.press("ArrowRight");
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await expect(page.locator("main.tela .area")).not.toBeEmpty();
+    await page.keyboard.press("Backspace");
+    await expect(page.locator(".calendar")).toBeVisible();
+    expect(errors).toEqual([]);
+  });

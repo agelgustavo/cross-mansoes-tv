@@ -1,5 +1,7 @@
 # Envio econômico de artes prontas
 
+O padrão é treino em texto: calendário → + → colar o texto → conferir a prévia → Aprovar. O roteiro abaixo vale só quando o treino for em imagem.
+
 Produção: workout-content-production. Homologação: workout-content-homolog.
 As páginas aprovadas ficam em catalog.json; imagens em media/<SHA256>.png.
 Alterar essas branches não faz deploy. O calendário recarrega o catálogo; uma aula aberta permanece estável até Atualizar.
