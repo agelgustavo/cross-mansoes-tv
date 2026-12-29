@@ -80,9 +80,13 @@ mark{background:#fff;color:#0a0a0b;padding:0 .24em;white-space:nowrap;font-weigh
 .card.short{flex-grow:1}
 .card li{display:flex;align-items:center;font-size:5.2rem;line-height:1.06}
 .card.short li{font-size:8rem;font-weight:800}
+.card.mid li{font-size:6.2rem}
 .cat{width:14rem;height:9.4rem;font-size:5.8rem;margin-right:2.6rem}
 .callout{flex:none;margin-top:1.8rem;font-size:5rem;line-height:1.15;font-weight:800}
 
+.kpi.long{flex:2.4;font-size:4.6rem}
+.intro{flex:none;margin-top:1rem;font-size:5rem;line-height:1.15}
+.many .notes p{font-size:5rem;line-height:1.15}
 .kpi .band{font-size:5.6rem}
 
 .qty{text-transform:none}
@@ -115,10 +119,12 @@ mark{background:#fff;color:#0a0a0b;padding:0 .24em;white-space:nowrap;font-weigh
 .size-m .stack .name,.size-m .notes p{font-size:6rem}
 .size-m .stack.cols2 .qty{min-width:11rem;height:8.4rem;font-size:5.8rem;margin-right:2rem}
 .size-m .stack.cols2 .name{font-size:5.4rem}
+.size-m .many .notes p,.size-m .intro,.size-m .kpi.long{font-size:4.4rem}
 .size-m .columns .qty{width:9rem;height:7.4rem;font-size:5.4rem;margin-right:2rem}
 .size-m .columns .name{font-size:4.8rem}
 .size-m .rules li,.size-m .card li,.size-m .callout,.size-m .hint{font-size:4.4rem}
 .size-m .rules .qty{width:7.4rem;height:6.8rem;font-size:5rem}
+.size-m .card.mid li{font-size:4.8rem}
 .size-m .card.short li{font-size:6rem}
 .size-m .cat{width:11.6rem;height:7.2rem;font-size:4.6rem}
 .size-m .kpi{font-size:5rem}

@@ -56,3 +56,13 @@ test('linha em branco separa blocos; "A CADA 5 MINUTOS: ..." abre um bloco', () 
   const g = by(file('trick-or-treat'), 'wod').groups;
   assert.deepEqual([g.length, g[1].title, g[1].items[0].qty], [2, 'A CADA 5 MINUTOS', '100 m']);
 });
+test('Hyrox: azul, quatro blocos e frases fora dos movimentos', () => {
+  const w = file('hyrox-8-sets'), wod = by(w, 'wod');
+  assert.equal(w.mode, 'hybrid');
+  assert.deepEqual(wod.formats, ['8 SETS', 'EVERY 5:00']);
+  assert.deepEqual(wod.intro, ['4 minutos de execução + 1 minuto de descanso.']);
+  assert.deepEqual(wod.groups.map((g) => [g.title, g.items.length]), [['BLOCO 1', 2], ['BLOCO 2', 2], ['BLOCO 3', 2], ['BLOCO 4', 1]]);
+  assert.deepEqual(wod.notes, ['Completar 2 passagens pelos 4 blocos, respeitando a ordem dos exercícios.']);
+  assert.deepEqual(by(w, 'adaptations').categories, ['RX', 'INT', 'SC']);
+  assert.equal(by(w, 'adaptations').movements.length, 6);
+});

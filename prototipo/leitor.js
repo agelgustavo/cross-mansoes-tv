@@ -66,8 +66,8 @@
         if (out.kind === "warmup" && group) return void group.notes.push(line);
         return void out.kpis.push({ title: kpi[1], value: kpi[2] });
       }
-      if (!bullet && !out.groups.length && !out.mode && /^(crossfit|hybrid run)$/i.test(parts[0])) {
-        out.mode = /hybrid/i.test(parts[0]) ? "hybrid" : "crossfit";
+      if (!bullet && !out.groups.length && !out.mode && /^(crossfit|hybrid run|hyrox)$/i.test(parts[0])) {
+        out.mode = /hybrid|hyrox/i.test(parts[0]) ? "hybrid" : "crossfit";
         out.modeLabel = parts[0];
         out.title = parts.slice(1).join(" | ");
         return;
@@ -86,6 +86,8 @@
       }
       // "21-15-9" sozinho vale para os movimentos que vêm abaixo.
       if (/^\d+(?:\s?[-–]\s?\d+){2,}(?:\s+reps)?$/i.test(line)) return void (open(line).scheme = true);
+      // Frase com ponto final é observação, mesmo começando com número.
+      if (/\.$/.test(line) && !/^\*|\.\.\.$/.test(line)) return void out[out.groups.length ? "notes" : "intro"].push(line);
       var mov = movement(line);
       if (!mov && group && group.scheme && !/^[(*]|[.:]$/.test(line)) {
         var load = line.match(/^(.+?)\s*(?:\((.+)\)|\|\s*(.+))$/);
@@ -105,9 +107,11 @@
         var k = piece.match(/^(score)\s+is\s+(.+)$/i);
         if (k) out.kpis.push({ title: k[1], value: k[2] });
         else if (group) group.notes.push(piece);
-        else out.notes.push(piece);
+        else out.intro.push(piece);
       });
     });
+    // Sem movimentos, a observação é o próprio conteúdo da tela.
+    if (!out.groups.length) out.notes = out.intro.splice(0).concat(out.notes);
     // Sequência com um movimento só: a sequência vira a etiqueta dele.
     out.groups.forEach(function (g) {
       if (g.scheme && g.items.length === 1 && !g.items[0].qty) {
@@ -176,7 +180,7 @@
       current.lines.push(line);
     });
     var sections = found.filter(function (s) { return s.lines.some(Boolean); }).map(function (s) {
-      var out = { kind: s.kind, label: s.label, title: "", formats: [], groups: [], kpis: [], notes: [], movements: [], categories: [] };
+      var out = { kind: s.kind, label: s.label, title: "", formats: [], groups: [], kpis: [], intro: [], notes: [], movements: [], categories: [] };
       if (s.kind === "adaptations") parseAdaptations(s.lines, out);
       else if (s.kind === "rules") out.notes = s.lines.filter(Boolean).map(function (l) { return l.replace(/^(?:[-•–]|\d+[.)])\s+/, ""); });
       else parseProgram(s.lines, out);
