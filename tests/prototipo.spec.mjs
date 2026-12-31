@@ -46,8 +46,7 @@ for (const [id] of list) test(`${id}: todas as palavras aparecem, nada é cortad
   // A numeração "1. Run" das adaptações não vai para a tela. "Score is Weight" vira o quadro SCORE / Weight.
   expect(words(read(id + '.txt').replace(/^SKILL$/m, 'Técnica').replace(/^\d+\. (?=\D)/gm, '')).filter((w) => w !== 'is' && !seen.has(w))).toEqual([]);
 });
-// Exceção: cinco categorias com texto longo não cabem com letra legível.
-for (const [id] of list.filter(([id]) => id !== 'trick-or-treat')) test(`${id}: adaptações em uma tela só`, async ({ page }) => {
+for (const [id] of list) test(`${id}: adaptações em uma tela só`, async ({ page }) => {
   await page.goto('about:blank');
   await page.goto('/prototipo/#' + id);
   await expect(page.locator('body')).toHaveClass(/ready/);
@@ -58,6 +57,16 @@ for (const [id] of list.filter(([id]) => id !== 'trick-or-treat')) test(`${id}: 
     await page.keyboard.press('ArrowRight');
   }
   expect(screens).toBe(1);
+});
+test('três blocos e buy-out ficam em uma tela, e sete adaptações viram tabela', async ({ page }) => {
+  await page.goto('about:blank');
+  await page.goto('/prototipo/#the-final-countdown');
+  await expect(page.locator('body')).toHaveClass(/ready/);
+  await expect(page.locator('#count')).toHaveText('1 / 2');
+  await expect(page.locator('#area .group')).toHaveCount(4);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#area tbody tr')).toHaveCount(7);
+  await expect(page.locator('#area thead .cat')).toHaveText(['RX+', 'RX', 'INT', 'SC', 'INI']);
 });
 test('controle remoto antigo e limites', async ({ page }) => {
   const press = (keyCode) => page.evaluate((k) => {

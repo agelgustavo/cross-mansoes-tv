@@ -10,8 +10,8 @@ Padrão dos treinos em texto desde 29/12/2026. Usado pela TV, pelo editor e pela
 - Marca branca: carga, `Sync N` e trechos escritos `*entre asteriscos*`.
 - Quadro com título: bloco com regra própria e cada movimento das adaptações.
 - Títulos curtos em caixa alta; movimentos como foram escritos.
-- Não cabe? Primeiro duas colunas, depois o segundo tamanho de letra, depois outra tela. Nunca menor que isso, fora as adaptações.
-- Adaptações (CrossFit e Hyrox): todas em uma tela só, em fileiras de até três quadros, na ordem RX+, RX, INT, SC, INI. Têm um terceiro tamanho de letra, só delas. Dividir em duas telas é exceção, quando nem assim cabe.
+- Não cabe? Primeiro duas colunas, depois o segundo tamanho de letra, depois três colunas (bloco de um movimento só ocupa a linha toda embaixo), depois outra tela. Nunca menor que isso, fora as adaptações.
+- Adaptações (CrossFit e Hyrox): todas em uma tela só, em fileiras de até três quadros, na ordem RX+, RX, INT, SC, INI. Têm um terceiro tamanho de letra, só delas. Se os quadros não cabem, viram tabela: movimentos nas linhas, categorias nas colunas, carga marcada embaixo. Dividir em duas telas é exceção, quando nem assim cabe.
 
 ## Como escrever
 

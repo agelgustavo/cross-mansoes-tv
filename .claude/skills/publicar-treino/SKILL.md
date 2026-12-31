@@ -7,7 +7,7 @@ description: Publicar, corrigir ou desfazer um treino na TV do Mansões a partir
 O coach manda o dia e o treino em texto. Você monta, mostra a prévia, espera o ok e publica. Ele não abre o editor.
 
 1. **Dia.** Resolver "hoje", "amanhã", "quinta" no fuso America/Sao_Paulo. Sem dia na mensagem, perguntar só isso.
-2. **Texto.** Salvar o texto como veio em um arquivo fora do repositório. Não corrigir, traduzir nem completar exercício, carga, tempo ou categoria. Só pode ajustar o que `tela/MODELO.md` pede para a leitura (nome de seção, linha em branco, quebra de linha), e avisar. Dúvida de conteúdo (carga estranha, categoria faltando): perguntar junto da prévia. CrossFit e Hybrid Run na mesma mensagem são dois treinos.
+2. **Texto.** Salvar o texto como veio em um arquivo fora do repositório. Não corrigir, traduzir nem completar exercício, carga, tempo ou categoria. Só pode ajustar o que `tela/MODELO.md` pede para a leitura (nome de seção, linha em branco, quebra de linha), e avisar. Dúvida de conteúdo (carga estranha, categoria faltando): perguntar junto da prévia. O coach quer o WOD em uma tela e as adaptações em uma tela: se dividir, juntar carga ao movimento (`45-30-15 | 50/35 kg`, `75-50-25 | *24/20"*`) e tirar repetição antes de publicar. CrossFit e Hybrid Run na mesma mensagem são dois treinos.
 3. **Prévia.** Não altera nada:
    `node scripts/publicar/treino.mjs previa --data=AAAA-MM-DD --arquivo=<treino.txt> --saida=<pasta>`
    A modalidade sai do começo do WOD (`HYBRID RUN` e `HYROX` são azul); para forçar, `--modalidade=hybrid`. Título: `--titulo="..."`.
