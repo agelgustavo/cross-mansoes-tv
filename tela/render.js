@@ -51,6 +51,18 @@
   function notes(s) {
     return s.notes.length ? '<div class="notes">' + each(s.notes, function (n) { return "<p>" + mark(n) + "</p>"; }) + "</div>" : "";
   }
+  function callout(s) {
+    return s.notes.length ? '<div class="callout">' + each(s.notes, function (x) { return "<p>" + mark(x) + "</p>"; }) + "</div>" : "";
+  }
+  // Movimentos nas linhas e categorias nas colunas: cabe mais que os quadros.
+  function table(s) {
+    return '<div class="grid"><table><thead><tr><th></th>' + each(s.categories, function (c) {
+      return '<th><b class="cat"><span>' + esc(c) + "</span></b></th>";
+    }) + "</tr></thead><tbody>" + each(s.movements, function (m) {
+      return '<tr><th scope="row">' + esc(m.name) + each(m.notes, function (x) { return " <small>" + mark(x) + "</small>"; }) + "</th>" +
+        each(s.categories, function (c) { return "<td>" + mark(m.values[c] || "").replace(/(\d+(?:-\d+)+)\u00a0?/g, '<span class="nb">$1</span> ') + "</td>"; }) + "</tr>";
+    }) + "</tbody></table></div>";
+  }
   // Cada seção sabe se desenhar em n telas.
   var draw = {
     warmup: function (s, n) {
@@ -78,6 +90,7 @@
       });
     },
     adaptations: function (s, n, rowCount) {
+      if (!rowCount) return [title("Adaptações") + table(s) + callout(s)];
       var sets = s.movements.length ? chunk(s.movements, n) : [[]];
       return sets.map(function (ms, i, all) {
         return title("Adaptações") + '<div class="cards rows' + rowCount + '">' + each(chunk(ms, rowCount), function (row) { return '<div class="row">' + each(row, function (m) {
@@ -87,8 +100,7 @@
             each(m.notes, function (x) { return '<p class="hint">' + mark(x) + "</p>"; }) + "<ul>" + each(rows, function (c) {
             return '<li><b class="cat"><span>' + esc(c) + "</span></b><span>" + (short ? esc : mark)(m.values[c]) + "</span></li>";
           }) + "</ul></section>";
-        }) + "</div>"; }) + "</div>" + (i === all.length - 1 && s.notes.length
-          ? '<div class="callout">' + each(s.notes, function (x) { return "<p>" + mark(x) + "</p>"; }) + "</div>" : "");
+        }) + "</div>"; }) + "</div>" + (i === all.length - 1 ? callout(s) : "");
       });
     },
   };
@@ -106,12 +118,12 @@
   function overflows() {
     // Letra inclinada passa um pouco da própria caixa; a folga cobre só isso.
     var slack = 1.5 * parseFloat(getComputedStyle(area).fontSize);
-    var wide = [].some.call(area.querySelectorAll(".head,h2,h3,.main,.format,.group,.name,.rules li,.card,.card li,.card li>span,.moves,.kpis,.kpi"), function (el) {
+    var wide = [].some.call(area.querySelectorAll(".head,h2,h3,.grid td,.grid th,.main,.format,.group,.name,.rules li,.card,.card li,.card li>span,.moves,.kpis,.kpi"), function (el) {
       return el.scrollWidth > el.clientWidth + slack;
     });
     if (wide) return true;
     var pad = parseFloat(getComputedStyle(area).paddingBottom) / 2;
-    return [area].concat([].slice.call(area.querySelectorAll(".stack,.stack .group,.stack .moves,.columns .group,.columns .moves,.rules,.cards,.card,.card ul"))).some(function (box) {
+    return [area].concat([].slice.call(area.querySelectorAll(".grid,.stack,.stack .group,.stack .moves,.columns .group,.columns .moves,.rules,.cards,.card,.card ul"))).some(function (box) {
       var r = box.getBoundingClientRect(), limit = box === area ? r.bottom - pad : r.bottom + 1;
       return [].some.call(box.children, function (el) {
         var c = el.getBoundingClientRect();
@@ -132,15 +144,17 @@
   function fit(s) {
     var program = draw[s.kind] === draw.wod, max = Math.max(1, units(s)), best = null;
     // Letra grande antes da menor; uma coluna antes de duas.
-    var tries = program ? [["g", 1], ["g", 2], ["m", 1], ["m", 2]] : [["g", 1], ["m", 1]];
+    var tries = program ? [["g", 1], ["g", 2], ["m", 1], ["m", 2], ["m", 3]] : [["g", 1], ["m", 1]];
     // Adaptações ficam numa tela só: quadros em até três fileiras e um terceiro
-    // tamanho de letra, só delas. Outra tela é exceção.
-    if (s.kind === "adaptations") tries = [["g", 1], ["g", 2], ["m", 1], ["m", 2], ["m", 3], ["p", 1], ["p", 2], ["p", 3]];
+    // tamanho de letra, só delas; se nem assim, uma tabela. Outra tela é exceção.
+    if (s.kind === "adaptations") tries = [["g", 1], ["g", 2], ["m", 1], ["m", 2], ["m", 3], ["p", 1], ["p", 2], ["p", 3], ["g", 0], ["m", 0], ["p", 0]];
     var from = s.kind === "warmup" ? Math.ceil(max / 2) : 1;
     for (var n = Math.max(1, from); n <= max; n++)
       for (var z = 0; z < tries.length; z++) {
+        // Três colunas e tabela servem para manter tudo em uma tela só.
+        if ((!tries[z][1] || (program && tries[z][1] === 3)) && (n > 1 || max < 3)) continue;
         // Mais de três quadros lado a lado deixa a leitura apertada.
-        if (s.kind === "adaptations" && (Math.ceil(max / n / tries[z][1]) > 3 || tries[z][1] > Math.max(1, Math.ceil(max / n)))) continue;
+        if (s.kind === "adaptations" && tries[z][1] && (Math.ceil(max / n / tries[z][1]) > 3 || tries[z][1] > Math.max(1, Math.ceil(max / n)))) continue;
         best = draw[s.kind](s, n, tries[z][1]).map(function (html) { return { kind: s.kind, label: s.label, size: tries[z][0], html: html }; });
         if (best.every(function (p) { put(p); return !overflows(); })) return best;
       }
