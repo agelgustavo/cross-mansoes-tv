@@ -68,6 +68,14 @@ test('três blocos e buy-out ficam em uma tela, e sete adaptações viram tabela
   await expect(page.locator('#area tbody tr')).toHaveCount(7);
   await expect(page.locator('#area thead .cat')).toHaveText(['RX+', 'RX', 'INT', 'SC', 'INI']);
 });
+test('três atletas lado a lado: WOD, regras e adaptações, uma tela cada', async ({ page }) => {
+  await page.goto('about:blank');
+  await page.goto('/prototipo/#quarteto-chipper-db');
+  await expect(page.locator('body')).toHaveClass(/ready/);
+  await expect(page.locator('#count')).toHaveText('1 / 3');
+  const tops = await page.locator('#area .group').evaluateAll((g) => g.map((x) => Math.round(x.getBoundingClientRect().top)));
+  expect(tops).toEqual([tops[0], tops[0], tops[0]]);
+});
 test('controle remoto antigo e limites', async ({ page }) => {
   const press = (keyCode) => page.evaluate((k) => {
     const e = new Event('keydown', { bubbles: true, cancelable: true });

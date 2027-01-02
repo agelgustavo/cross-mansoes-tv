@@ -77,7 +77,7 @@
         var last = i === all.length - 1, wod = s.kind === "wod";
         return head(wod ? s.title || s.label : s.label, s) +
           (!wod && s.title ? '<p class="main">' + mark(s.title) + "</p>" : "") +
-          '<div class="stack cols' + cols + (gs.length > 1 ? " many" : "") + '">' + each(gs, group) + (last ? notes(s) : "") + "</div>" +
+          '<div class="stack cols' + cols + (gs.length > 1 ? " many" : "") + (gs.length === 3 && gs[1].items.length < 2 && gs[2].items.length > 1 ? " narrow-mid" : "") + '">' + each(gs, group) + (last ? notes(s) : "") + "</div>" +
           (last ? kpis(s) : "");
       });
     },

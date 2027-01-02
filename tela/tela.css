@@ -118,13 +118,18 @@
 .tela .size-p .card.short li{font-size:calc(4.8*var(--u))}
 .tela .size-p .cat{width:calc(9.6*var(--u));height:calc(5.6*var(--u));font-size:calc(3.8*var(--u));margin-right:calc(1.8*var(--u))}
 
-/* Três blocos lado a lado; bloco de um movimento só ocupa a linha toda */
+/* Três blocos lado a lado; bloco final de um movimento só ocupa a linha toda */
 .tela .cols3.many{flex-direction:row;flex-wrap:wrap;align-content:space-evenly;justify-content:space-between;align-items:stretch}
 .tela .cols3.many .group{flex:0 0 32%}
-.tela .cols3.many .group.slim,.tela .cols3.many .notes{flex:0 0 100%}
+.tela .cols3.many .group.slim:last-of-type,.tela .cols3.many .notes{flex:0 0 100%}
+/* três blocos com o do meio de um movimento só: ele cede largura aos outros */
+.tela .cols3.narrow-mid .group{flex-basis:35.4%}
+.tela .cols3.narrow-mid .group.slim{flex-basis:20%}
+.tela .cols3.narrow-mid .group:last-of-type{flex-basis:41.6%}
 .tela .cols3.many .group:not(.framed){padding:calc(2*var(--u)) calc(2.4*var(--u));border:calc(.4*var(--u)) solid var(--line)}
 .tela .size-m .stack.cols3 .qty{min-width:calc(11*var(--u));height:calc(7*var(--u));font-size:calc(5.4*var(--u));margin-right:calc(2*var(--u))}
 .tela .size-m .stack.cols3 .name{font-size:calc(5.4*var(--u))}
+.tela .intro+.cols3{margin-top:calc(3*var(--u))}
 .tela .cols3 .move+.move{margin-top:calc(.7*var(--u))}
 .tela .cols3 .slim small{display:inline;margin-left:calc(1.6*var(--u))}
 
