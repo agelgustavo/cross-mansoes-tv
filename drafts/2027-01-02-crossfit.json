@@ -1,0 +1,16 @@
+{
+  "date": "2027-01-02",
+  "mode": "crossfit",
+  "title": "WOD PRINCIPAL",
+  "text": "",
+  "format": "text",
+  "script": "WOD\nCROSSFIT | WOD PRINCIPAL\nTEAMS OF 4 | FOR TIME\n*ATÉ 9 ROUNDS • EVERY 6:00* Rounds 1–8: 5’ work / 1’ rest • Round 9: 6’ work.\n\nATLETA 1 | CARDIO:\n35/28 Cal Assault Bike\nOU\n750/600 m Row\nOU\n50 m Burpee Broad Jumps\n\nATLETA 2 | RUN:\n600 m Run\n\nATLETAS 3 E 4 | CHIPPER — SYNC 2:\n(RX 22,5/15 kg)\n100 Single DB Deadlifts\n100 Single DB Shoulder-to-Overheads\n100 Single DB Hang Squat Cleans\n100 Alternating DB Snatches\n100 Single DB Thrusters\n\nTime Cap: 54 min\nScore: Tempo total\n\nREGRAS\n- Corrida obrigatória em todo round iniciado.\n- Alternar Bike, Row ou BBJ: não repetir em rounds consecutivos.\n- Após o cardio, revezamento livre no chipper.\n- Chipper em Sync 2, 1 DB por atleta, mesma carga.\n- Alternar funções iniciais a cada round.\n- Retomar o chipper de onde parou.\n- Finaliza ao concluir o chipper e o cardio do round vigente.\n- Até 9 rounds disponíveis, não obrigatórios.\n- *NÃO SOLTAR O DB NO CHÃO!* Apoiar de forma controlada.\n\nADAPTAÇÕES\nReferências de corrida: 600 m — árvore no fim da rua | 400 m — portaria do prédio | 300 m — porta da Drogasil.\n1. Bike (cal)\n- RX+: 40/32\n- RX: 35/28\n- INT: 35/28\n- SC: 23/18\n- INI: 18/14\n2. Row (m)\n- RX+: 800/650\n- RX: 750/600\n- INT: 750/600\n- SC: 500/400\n- INI: 400/300\n3. BBJ (m)\n- RX+: 60\n- RX: 50\n- INT: 40\n- SC: 30\n- INI: 20\n4. Run (m)\n- RX+: 600\n- RX: 600\n- INT: 600\n- SC: 400\n- INI: 300\n5. Reps por movimento\n- RX+: 120\n- RX: 100\n- INT: 90\n- SC: 80\n- INI: 70\n6. DB (kg)\n- RX+: 24/18\n- RX: 22,5/15\n- INT: 20/12,5\n- SC: 15/10\n- INI: 10/7,5",
+  "prompt": "",
+  "pages": [],
+  "revision": 1,
+  "publishedRevision": "1717730c-b6d2-4b50-bf5d-551d585ce534",
+  "agent": {
+    "revision": "1717730c-b6d2-4b50-bf5d-551d585ce534",
+    "replaced": null
+  }
+}
